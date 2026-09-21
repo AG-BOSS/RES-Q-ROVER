@@ -103,7 +103,7 @@ Where:
 
 ## 7. Deep Scan Protocol
 
-When first-pass reconnaissance detects sufficiently strong evidence (probability $\ge 65\%$), the rover automatically initiates **DEEP SCAN**:
+When first-pass reconnaissance detects sufficiently strong evidence (probability ≥ 70% OR evidence strength ≥ 65%), the rover automatically initiates **DEEP SCAN**:
 
 1. **Autonomous Dwell**: The rover halts kinematics and dwells within the sector.
 2. **Multi-Spectral Resampling**: Second-pass sensor dwell samples acoustic reverberation, thermal stability, and optical void clearance.
