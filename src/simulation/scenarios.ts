@@ -55,7 +55,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     summary:
       'Floodwaters submerge surrounding terrain. Deep water channel (>2m depth) is impassable. Rover utilizes bathymetric sonar to navigate safe wading corridor (<0.8m) to reach stranded victims on warehouse roof at B5.',
     primaryZoneId: 'B5',
-    expectedOutcome: 'Safe path navigation avoiding hazardous deep channel -> Confirmed rescue alert.',
+    expectedOutcome: 'Safe path navigation avoiding hazardous deep channel -> Survivor candidate alert.',
     setupGrid: () => {
       const grid = createFloodGrid();
       return grid;
@@ -83,7 +83,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     summary:
       'Perimeter acoustic interference at D2 generates borderline 52% probability (inconclusive). Rover marks D2 as UNRESOLVED and adds it to the Revisit Queue. After scanning immediate surroundings, it returns for a second multi-angle scan and elevates probability to 90%.',
     primaryZoneId: 'D2',
-    expectedOutcome: 'Zone queued as UNRESOLVED -> Reassessed from second vantage -> Confirmed.',
+    expectedOutcome: 'Zone queued as UNRESOLVED ZONE -> Reassessed from second vantage -> Identified as high-confidence candidate.',
     setupGrid: () => {
       const grid = createEarthquakeGrid();
       // Configure D2 as inconclusive initial state

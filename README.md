@@ -173,14 +173,14 @@ RES-Q ROVER features repeatable, deterministic demonstration flows:
 2. **Targeting C3**: AI Search Decision immediately selects **Zone C3** (`Priority: 75/100`).
 3. **Arrival & Initial Assessment**: Reaches `C3` at Tick 57 (T+2.8s at 1x). Initial probability evaluates to **74%** with high evidence.
 4. **Deep Scan Execution**: Rover dwells in `DEEP_SCAN` state.
-5. **Candidate Confirmation**: Resampling corroborates biometrics, elevating probability to **83%** classified as **`HIGH-CONFIDENCE SURVIVOR CANDIDATE`**.
+5. **Candidate Identification**: Resampling corroborates biometrics, elevating probability to **83%** classified as **`HIGH-CONFIDENCE SURVIVOR CANDIDATE`**.
 6. **Alerts & Timeline**: Incident alert broadcasts `Survivor Candidate: Zone C3 (83%)`; timeline logs detection.
-7. **B2 Anomaly Handling**: Rover naturally advances to sector `B2`. Initial probability evaluates to **64%**. Deep Scan dwell detects dissipating heat without acoustic support; probability drops to **43%** (`UNCONFIRMED`). Sector is tagged as an **`UNRESOLVED ZONE`** with alert and map badge.
+7. **B2 Anomaly Handling**: Rover naturally advances to sector `B2`. Initial probability evaluates to **64%**. Deep Scan dwell detects dissipating heat without acoustic support; probability drops to **43%** (`UNRESOLVED ZONE`). Sector is tagged as an **`UNRESOLVED ZONE`** with alert and map badge.
 
 ### Flood Demonstration
 1. **Mode Switch**: Switching to **FLOOD** activates 6 deep-water barriers (`A3`, `B3`, `C4`, `D4`, `E5`, `F5`).
 2. **Adaptive Rerouting**: System circumvents flooded channels and targets rooftop survivor sector **`B5`**.
-3. **Deep Scan at B5**: Initial probability of 73% increases during dwell to **83%**, confirming a **`HIGH-CONFIDENCE SURVIVOR CANDIDATE`**.
+3. **Deep Scan at B5**: Initial probability of 73% increases during dwell to **83%**, identifying a **`HIGH-CONFIDENCE SURVIVOR CANDIDATE`**.
 
 *(All values represent simulated scenario parameters for proof-of-concept demonstration).*
 

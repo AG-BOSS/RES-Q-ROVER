@@ -20,7 +20,7 @@ console.log('  Explanation:         ', JSON.stringify(assessA1.explanation));
 console.assert(assessA1.survivorProbability < 20, 'A1 probability should be low');
 console.assert(assessA1.confidence === 'LOW', 'A1 confidence should be LOW');
 
-// 2. Test Confirmed Survivor Zone under Rubble (C3)
+// 2. Test Survivor Candidate Zone under Rubble (C3)
 const zoneC3 = eqGrid[2][2];
 const sensorsC3 = generateZoneSensors('EARTHQUAKE', zoneC3);
 const assessC3 = calculateSurvivorAssessment(sensorsC3, 'EARTHQUAKE', 'C3');

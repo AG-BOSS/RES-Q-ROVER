@@ -125,7 +125,7 @@ while (tick < 280 && snap.state === 'DEEP_SCAN') {
 
 const b2Zone = snap.grid.flat().find(z => z.id === 'B2')!;
 assert(b2Zone.deepScanResult, 'B2 must undergo deep scan');
-assert.strictEqual(b2Zone.deepScanResult.status, 'UNCONFIRMED', 'B2 deep scan status must be UNCONFIRMED');
+assert.strictEqual(b2Zone.deepScanResult.status, 'UNRESOLVED ZONE', 'B2 deep scan status must be UNRESOLVED ZONE');
 assert.strictEqual(b2Zone.searchStatus, 'UNRESOLVED', 'B2 search status must be UNRESOLVED');
 assert(b2Zone.deepScanResult.deepScanProbability < b2Zone.deepScanResult.initialProbability, 'B2 probability must decrease after dwell');
 console.log(`  ✓ B2 probability decreased from ${b2Zone.deepScanResult.initialProbability}% to ${b2Zone.deepScanResult.deepScanProbability}% (Delta: ${b2Zone.deepScanResult.probabilityChange}%)`);

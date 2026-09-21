@@ -59,7 +59,7 @@ export const MissionSummaryCard: React.FC<MissionSummaryCardProps> = ({
 
     // Unresolved Zones: Count zones with unresolved / inconclusive dwell
     const unresolvedCount = allZones.filter(
-      z => z.searchStatus === 'UNRESOLVED' || z.deepScanResult?.status === 'UNCONFIRMED'
+      z => z.searchStatus === 'UNRESOLVED' || z.deepScanResult?.status === 'UNRESOLVED ZONE'
     ).length;
 
     // High Hazard Zones: Count zones with hazardScore >= 70

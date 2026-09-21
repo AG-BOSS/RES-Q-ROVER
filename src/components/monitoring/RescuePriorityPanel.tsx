@@ -76,10 +76,10 @@ export const RescuePriorityPanel: React.FC<RescuePriorityPanelProps> = ({
             .join(' + ') || 'Biometrics'
         : 'Biometrics';
 
-      // 1. SURVIVOR CANDIDATE (Tier 1): Confirmed via Phase 2C Deep Scan (prob >= 75%)
+      // 1. SURVIVOR CANDIDATE (Tier 1): High-confidence identification via Phase 2C Deep Scan (prob >= 75%)
       if (
         z.deepScanResult?.status === 'HIGH-CONFIDENCE SURVIVOR CANDIDATE' ||
-        z.searchStatus === 'CONFIRMED_SURVIVOR'
+        z.searchStatus === 'HIGH_CONFIDENCE_SURVIVOR_CANDIDATE'
       ) {
         items.push({
           zone: z,
@@ -93,7 +93,7 @@ export const RescuePriorityPanel: React.FC<RescuePriorityPanelProps> = ({
           hazardType: z.hazardScore >= 40 ? z.hazardType : undefined,
           distanceMeters,
           evidenceSummary: `${evidence ?? 80}% evidence (${dominant})`,
-          importanceReason: 'Corroborated biometric indicators confirmed via second-pass Deep Scan dwell.',
+          importanceReason: 'Corroborated biometric indicators verified via second-pass Deep Scan dwell.',
         });
         continue;
       }
@@ -120,7 +120,7 @@ export const RescuePriorityPanel: React.FC<RescuePriorityPanelProps> = ({
       // 3. UNRESOLVED ZONE (Tier 3): Ambiguous or inconclusive deep scan dwell
       if (
         z.searchStatus === 'UNRESOLVED' ||
-        z.deepScanResult?.status === 'UNCONFIRMED'
+        z.deepScanResult?.status === 'UNRESOLVED ZONE'
       ) {
         items.push({
           zone: z,
@@ -134,7 +134,7 @@ export const RescuePriorityPanel: React.FC<RescuePriorityPanelProps> = ({
           hazardType: z.hazardScore >= 40 ? z.hazardType : undefined,
           distanceMeters,
           evidenceSummary: `${evidence ?? 35}% evidence (inconclusive dwell / decayed echo)`,
-          importanceReason: 'Secondary dwell failed to corroborate initial reading; anomaly remains unconfirmed.',
+          importanceReason: 'Secondary dwell failed to corroborate initial reading; anomaly categorized as unresolved zone.',
         });
         continue;
       }

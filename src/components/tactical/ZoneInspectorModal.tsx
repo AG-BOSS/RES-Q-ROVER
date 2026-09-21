@@ -204,7 +204,7 @@ export const ZoneInspectorModal: React.FC<ZoneInspectorModalProps> = ({
             Simulated Ground Truth Classification:
           </div>
           <div>
-            • Victim Present: <span className="text-gray-200">{zone.hasSurvivor ? 'YES (Confirmed Survivor)' : 'NO'}</span>
+            • Victim Present: <span className="text-gray-200">{zone.hasSurvivor ? 'YES (Survivor Candidate Present)' : 'NO'}</span>
           </div>
           {zone.survivorDetails && (
             <div>

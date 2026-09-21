@@ -103,12 +103,12 @@ export const TacticalGridMap: React.FC<TacticalGridMapProps> = ({
           : null;
 
         const isDeepScanCandidate =
-          zone.searchStatus === 'CONFIRMED_SURVIVOR' ||
+          zone.searchStatus === 'HIGH_CONFIDENCE_SURVIVOR_CANDIDATE' ||
           zone.deepScanResult?.status === 'HIGH-CONFIDENCE SURVIVOR CANDIDATE';
 
         const isUnresolved =
           zone.searchStatus === 'UNRESOLVED' ||
-          zone.deepScanResult?.status === 'UNCONFIRMED';
+          zone.deepScanResult?.status === 'UNRESOLVED ZONE';
 
         const isHighProb = !isDeepScanCandidate && !isUnresolved && finalProb !== null && finalProb >= 70;
         const isModEvidence = !isDeepScanCandidate && !isUnresolved && finalProb !== null && finalProb >= 40 && finalProb < 70;

@@ -1,4 +1,4 @@
-// Confirmed Survivors List Card for RES-Q ROVER
+// Survivor Candidates List Card for RES-Q ROVER
 // Tracks all detected victims with triage priority and coordinates
 
 import React from 'react';
@@ -20,7 +20,7 @@ export const SurvivorListCard: React.FC<SurvivorListCardProps> = ({
         <div className="flex items-center space-x-2">
           <HeartPulse className="w-4 h-4 text-red-500 animate-pulse" />
           <h3 className="text-xs font-bold text-gray-200 uppercase tracking-wider font-mono">
-            Confirmed Survivors [{survivors.length}]
+            Survivor Candidates [{survivors.length}]
           </h3>
         </div>
         <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-red-950 text-red-300 border border-red-800">
@@ -30,7 +30,7 @@ export const SurvivorListCard: React.FC<SurvivorListCardProps> = ({
 
       {survivors.length === 0 ? (
         <div className="p-4 text-center text-xs font-mono text-gray-500 bg-command-surfaceLight/50 rounded-lg border border-dashed border-command-border">
-          No survivors confirmed yet. Scanning disaster sectors...
+          No survivor candidates detected yet. Scanning disaster sectors...
         </div>
       ) : (
         <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
@@ -68,7 +68,7 @@ export const SurvivorListCard: React.FC<SurvivorListCardProps> = ({
                   {surv.estimatedProbability}%
                 </span>
                 <span className="text-[9px] font-mono text-gray-400">
-                  Confirmed
+                  Candidate
                 </span>
               </div>
             </div>

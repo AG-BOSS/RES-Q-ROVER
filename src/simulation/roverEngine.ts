@@ -121,6 +121,7 @@ export class RoverSimulationEngine {
     coveragePercentage: 3,
     potentialSurvivorsFound: 0,
     confirmedSurvivors: 0,
+    survivorCandidates: 0,
     falseAlarmsRejected: 0,
     unresolvedZonesRemaining: 0,
     deepScansExecuted: 0,
@@ -395,6 +396,7 @@ export class RoverSimulationEngine {
       coveragePercentage: 3,
       potentialSurvivorsFound: 0,
       confirmedSurvivors: 0,
+      survivorCandidates: 0,
       falseAlarmsRejected: 0,
       unresolvedZonesRemaining: 0,
       deepScansExecuted: 0,
@@ -462,7 +464,7 @@ export class RoverSimulationEngine {
         this.currentZone.finalStatus = result.status;
         this.currentZone.searchStatus =
           result.status === 'HIGH-CONFIDENCE SURVIVOR CANDIDATE'
-            ? 'CONFIRMED_SURVIVOR'
+            ? 'HIGH_CONFIDENCE_SURVIVOR_CANDIDATE'
             : 'UNRESOLVED';
         this.currentDeepScan = result;
 
@@ -489,7 +491,7 @@ export class RoverSimulationEngine {
           this.addLog(
             'SURVIVOR_CANDIDATE_IDENTIFIED',
             `Survivor candidate identified at ${this.currentZone.id} (${result.deepScanProbability}%)`,
-            `Multi-spectral biometric corroboration confirmed (${result.confidence} confidence, ${result.deepScanEvidenceStrength}% evidence)`,
+            `Multi-spectral biometric corroboration verified (${result.confidence} confidence, ${result.deepScanEvidenceStrength}% evidence)`,
             this.currentZone.id,
             result.deepScanProbability
           );
@@ -578,7 +580,7 @@ export class RoverSimulationEngine {
         this.currentZone.finalStatus = result.status;
         this.currentZone.searchStatus =
           result.status === 'HIGH-CONFIDENCE SURVIVOR CANDIDATE'
-            ? 'CONFIRMED_SURVIVOR'
+            ? 'HIGH_CONFIDENCE_SURVIVOR_CANDIDATE'
             : 'UNRESOLVED';
         this.currentDeepScan = result;
 
@@ -604,7 +606,7 @@ export class RoverSimulationEngine {
           this.addLog(
             'SURVIVOR_CANDIDATE_IDENTIFIED',
             `Survivor candidate identified at ${this.currentZone.id} (${result.deepScanProbability}%)`,
-            `Multi-spectral biometric corroboration confirmed (${result.confidence} confidence, ${result.deepScanEvidenceStrength}% evidence)`,
+            `Multi-spectral biometric corroboration verified (${result.confidence} confidence, ${result.deepScanEvidenceStrength}% evidence)`,
             this.currentZone.id,
             result.deepScanProbability
           );

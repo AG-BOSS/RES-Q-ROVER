@@ -91,8 +91,8 @@ export const DeepScanCard: React.FC<DeepScanCardProps> = ({
             ? 'SCANNING IN PROGRESS'
             : deepScan
             ? deepScan.status === 'HIGH-CONFIDENCE SURVIVOR CANDIDATE'
-              ? 'SURVIVOR CANDIDATE'
-              : 'UNCONFIRMED ANOMALY'
+              ? 'HIGH-CONFIDENCE SURVIVOR CANDIDATE'
+              : 'UNRESOLVED ZONE'
             : 'STANDBY'}
         </span>
       </div>

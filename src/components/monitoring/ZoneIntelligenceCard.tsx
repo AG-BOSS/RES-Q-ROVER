@@ -28,14 +28,14 @@ export const ZoneIntelligenceCard: React.FC<ZoneIntelligenceCardProps> = ({ grid
     return prob >= 70;
   }).length;
 
-  // 2. Deep-scanned candidates: Confirmed survivor candidates from Phase 2C
+  // 2. Deep-scanned candidates: High-confidence survivor candidates from Phase 2C
   const deepScannedCandidatesCount = searchedZones.filter(
     z => z.deepScanResult?.status === 'HIGH-CONFIDENCE SURVIVOR CANDIDATE'
   ).length;
 
   // 3. Unresolved zones: Evaluated zones where Deep Scan or assessment remained inconclusive / collapsed
   const unresolvedCount = searchedZones.filter(
-    z => z.searchStatus === 'UNRESOLVED' || z.deepScanResult?.status === 'UNCONFIRMED'
+    z => z.searchStatus === 'UNRESOLVED' || z.deepScanResult?.status === 'UNRESOLVED ZONE'
   ).length;
 
   // 4. Hazard zones: Zones with high environmental hazard severity (hazardScore >= 70)

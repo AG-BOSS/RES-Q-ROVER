@@ -54,9 +54,9 @@ export const MissionSummaryModal: React.FC<MissionSummaryModalProps> = ({
           </div>
 
           <div className="bg-command-surfaceLight p-3 rounded-xl border border-command-border">
-            <span className="text-[10px] text-gray-400 block">Survivors Located</span>
+            <span className="text-[10px] text-gray-400 block">Survivor Candidates</span>
             <span className="text-2xl font-black text-red-400">
-              {metrics.confirmedSurvivors}
+              {metrics.survivorCandidates ?? metrics.confirmedSurvivors ?? 0}
             </span>
           </div>
 

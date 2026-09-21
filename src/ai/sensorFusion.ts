@@ -280,7 +280,7 @@ export function executeDeepScanVerification(
   passNumber: number
 ): {
   updatedSensors: SensorTelemetry;
-  resolvedStatus: 'CONFIRMED' | 'FALSE_ALARM' | 'STILL_INCONCLUSIVE';
+  resolvedStatus: 'HIGH_CONFIDENCE_CANDIDATE' | 'FALSE_ALARM' | 'STILL_INCONCLUSIVE';
 } {
   const updatedSensors = JSON.parse(JSON.stringify(currentSensors)) as SensorTelemetry;
 
@@ -297,7 +297,7 @@ export function executeDeepScanVerification(
 
     return {
       updatedSensors,
-      resolvedStatus: 'CONFIRMED',
+      resolvedStatus: 'HIGH_CONFIDENCE_CANDIDATE',
     };
   } else if (isDecoyAnomaly) {
     // False positive: isolated thermal spike from machinery or pipe

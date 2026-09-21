@@ -124,7 +124,7 @@ export function executeDeepScan(
   const status =
     deepScanProbability >= 75
       ? 'HIGH-CONFIDENCE SURVIVOR CANDIDATE'
-      : 'UNCONFIRMED';
+      : 'UNRESOLVED ZONE';
 
   // Compare each channel
   const sensorChanges = {

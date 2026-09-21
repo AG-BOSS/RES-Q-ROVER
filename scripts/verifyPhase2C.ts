@@ -99,7 +99,7 @@ console.log(`  Initial B2 Assessment: Prob=${b2InitialAssessment.survivorProbabi
 const b2Scan = executeDeepScan(zoneB2, b2Sensors, b2InitialAssessment, 'EARTHQUAKE');
 console.log(`  Deep Scan B2 Result: Prob=${b2Scan.result.deepScanProbability}%, Delta=${b2Scan.result.probabilityChange}%, Status=${b2Scan.result.status}`);
 
-assert(b2Scan.result.status === 'UNCONFIRMED', 'B2 classified as UNCONFIRMED');
+assert(b2Scan.result.status === 'UNRESOLVED ZONE', 'B2 classified as UNRESOLVED ZONE');
 assert(b2Scan.result.deepScanProbability < b2Scan.result.initialProbability, 'B2 probability drops after second-pass dwell');
 assert(b2Scan.result.sensorChanges.thermal.change === 'DECREASED', 'B2 thermal heat anomaly dissipates upon second-pass dwell');
 
@@ -163,7 +163,7 @@ snap = roverEngine.getSnapshot();
 assert(snap.currentDeepScan !== null, 'Engine recorded currentDeepScan result');
 assert(
   snap.currentDeepScan?.status === 'HIGH-CONFIDENCE SURVIVOR CANDIDATE' ||
-  snap.currentDeepScan?.status === 'UNCONFIRMED',
+  snap.currentDeepScan?.status === 'UNRESOLVED ZONE',
   'Deep scan result has valid classification'
 );
 assert(snap.state === 'SEARCHING', 'Rover transitions back to SEARCHING after deep scan');

@@ -43,7 +43,7 @@ assert(snapshot.missionElapsedSeconds === 0, 'Elapsed seconds is 0 initially');
 let allZones = snapshot.grid.flat();
 let deepScans = allZones.filter(z => (z.deepScanPasses || 0) > 0).length;
 let candidates = allZones.filter(z => z.deepScanResult?.status === 'HIGH-CONFIDENCE SURVIVOR CANDIDATE').length;
-let unresolved = allZones.filter(z => z.searchStatus === 'UNRESOLVED' || z.deepScanResult?.status === 'UNCONFIRMED').length;
+let unresolved = allZones.filter(z => z.searchStatus === 'UNRESOLVED' || z.deepScanResult?.status === 'UNRESOLVED ZONE').length;
 
 assert(deepScans === 0, '0 deep scans initially');
 assert(candidates === 0, '0 survivor candidates initially');
@@ -103,7 +103,7 @@ candidateZones.forEach(c => {
 // TEST 6: Unresolved Count Updates
 // ----------------------------------------------------
 console.log('\n--- TEST 6: Unresolved Count Updates ---');
-unresolved = allZones.filter(z => z.searchStatus === 'UNRESOLVED' || z.deepScanResult?.status === 'UNCONFIRMED').length;
+unresolved = allZones.filter(z => z.searchStatus === 'UNRESOLVED' || z.deepScanResult?.status === 'UNRESOLVED ZONE').length;
 assert(unresolved > 0, `Unresolved areas detected: ${unresolved}`);
 console.log(`  ✓ Unresolved count verified: ${unresolved} zone(s)`);
 

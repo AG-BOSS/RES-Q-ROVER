@@ -163,7 +163,7 @@ export interface Zone {
   decoyDescription?: string;
 
   // Rover Perception & AI State
-  searchStatus: 'UNSEARCHED' | 'SEARCHING' | 'SEARCHED_CLEAR' | 'UNRESOLVED' | 'DEEP_SCANNING' | 'CONFIRMED_SURVIVOR' | 'FALSE_ALARM';
+  searchStatus: 'UNSEARCHED' | 'SEARCHING' | 'SEARCHED_CLEAR' | 'UNRESOLVED' | 'DEEP_SCANNING' | 'HIGH_CONFIDENCE_SURVIVOR_CANDIDATE' | 'FALSE_ALARM';
   estimatedProbability: number; // 0 - 100%
   sensorData?: SensorTelemetry;
   fusionResult?: SensorFusionResult;
@@ -179,7 +179,7 @@ export interface Zone {
   lastScannedAt?: number;
 }
 
-export type DeepScanStatus = 'HIGH-CONFIDENCE SURVIVOR CANDIDATE' | 'UNCONFIRMED';
+export type DeepScanStatus = 'HIGH-CONFIDENCE SURVIVOR CANDIDATE' | 'UNRESOLVED ZONE';
 export type SensorChangeDirection = 'INCREASED' | 'DECREASED' | 'SIMILAR';
 
 export interface SensorChannelChange {
@@ -297,7 +297,8 @@ export interface MissionMetrics {
   unvisitedZones: number;
   coveragePercentage: number;
   potentialSurvivorsFound: number;
-  confirmedSurvivors: number;
+  confirmedSurvivors?: number;
+  survivorCandidates: number;
   falseAlarmsRejected: number;
   unresolvedZonesRemaining: number;
   deepScansExecuted: number;

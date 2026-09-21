@@ -81,15 +81,15 @@ while (ticks < 1000 && !c3Scanned) {
   ticks++;
 
   const c3Zone = snapshot.grid[2][2];
-  if (c3Zone.deepScanResult && c3Zone.searchStatus === 'CONFIRMED_SURVIVOR') {
+  if (c3Zone.deepScanResult && c3Zone.searchStatus === 'HIGH_CONFIDENCE_SURVIVOR_CANDIDATE') {
     c3Scanned = true;
     console.log(`  ✓ Rover completed Deep Scan on C3 at tick ${ticks}`);
     assert(c3Zone.deepScanResult.status === 'HIGH-CONFIDENCE SURVIVOR CANDIDATE', 'C3 status is HIGH-CONFIDENCE SURVIVOR CANDIDATE');
     assert(c3Zone.finalProbability !== undefined && c3Zone.finalProbability >= 75, 'C3 final probability reaches >= 75%');
-    assert(c3Zone.searchStatus === 'CONFIRMED_SURVIVOR', 'C3 searchStatus updated to CONFIRMED_SURVIVOR');
+    assert(c3Zone.searchStatus === 'HIGH_CONFIDENCE_SURVIVOR_CANDIDATE', 'C3 searchStatus updated to HIGH_CONFIDENCE_SURVIVOR_CANDIDATE');
   }
 }
-assert(c3Scanned, 'C3 was reached and confirmed as DEEP-SCANNED CANDIDATE');
+assert(c3Scanned, 'C3 was reached and identified as HIGH-CONFIDENCE SURVIVOR CANDIDATE');
 
 // ----------------------------------------------------
 // TEST 5: Decoy Sector (B2) -> UNRESOLVED State
@@ -109,7 +109,7 @@ while (ticks < 1500 && !b2Evaluated && snapshot.state !== 'COMPLETE') {
     b2Evaluated = true;
     console.log(`  ✓ B2 evaluated at tick ${ticks}: status=${b2Zone.searchStatus}`);
     assert(
-      b2Zone.searchStatus === 'UNRESOLVED' || b2Zone.deepScanResult?.status === 'UNCONFIRMED',
+      b2Zone.searchStatus === 'UNRESOLVED' || b2Zone.deepScanResult?.status === 'UNRESOLVED ZONE',
       'B2 classified as UNRESOLVED'
     );
   }
@@ -133,7 +133,7 @@ const deepScannedCandidatesCount = searched.filter(
 ).length;
 
 const unresolvedCount = searched.filter(
-  z => z.searchStatus === 'UNRESOLVED' || z.deepScanResult?.status === 'UNCONFIRMED'
+  z => z.searchStatus === 'UNRESOLVED' || z.deepScanResult?.status === 'UNRESOLVED ZONE'
 ).length;
 
 const hazardCount = all.filter(z => z.hazardScore >= 70).length;

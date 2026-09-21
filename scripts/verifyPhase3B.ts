@@ -55,7 +55,7 @@ const allZones = snapshot.grid.flat();
 // ----------------------------------------------------
 console.log('\n--- TEST 3: Category 1 — SURVIVOR CANDIDATE Verification ---');
 const candidates = allZones.filter(
-  z => z.deepScanResult?.status === 'HIGH-CONFIDENCE SURVIVOR CANDIDATE' || z.searchStatus === 'CONFIRMED_SURVIVOR'
+  z => z.deepScanResult?.status === 'HIGH-CONFIDENCE SURVIVOR CANDIDATE' || z.searchStatus === 'HIGH_CONFIDENCE_SURVIVOR_CANDIDATE'
 );
 assert(candidates.length > 0, `Discovered ${candidates.length} SURVIVOR CANDIDATE sector(s)`);
 candidates.forEach(c => {
@@ -69,12 +69,12 @@ candidates.forEach(c => {
 // ----------------------------------------------------
 console.log('\n--- TEST 4: Category 3 — UNRESOLVED ZONE Verification ---');
 const unresolved = allZones.filter(
-  z => z.searchStatus === 'UNRESOLVED' || z.deepScanResult?.status === 'UNCONFIRMED'
+  z => z.searchStatus === 'UNRESOLVED' || z.deepScanResult?.status === 'UNRESOLVED ZONE'
 );
 assert(unresolved.length > 0, `Discovered ${unresolved.length} UNRESOLVED sector(s)`);
 unresolved.forEach(u => {
   assert(
-    u.searchStatus === 'UNRESOLVED' || u.deepScanResult?.status === 'UNCONFIRMED',
+    u.searchStatus === 'UNRESOLVED' || u.deepScanResult?.status === 'UNRESOLVED ZONE',
     `Zone ${u.id} has unresolved classification`
   );
   console.log(`  ✓ Sector ${u.id}: classified as UNRESOLVED (inconclusive / false echo)`);

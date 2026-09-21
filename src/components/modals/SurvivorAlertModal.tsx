@@ -1,5 +1,5 @@
 // Emergency Survivor Dispatch Alert Modal for RES-Q ROVER
-// Triggers prominently when high-confidence life signs are confirmed
+// Triggers prominently when high-confidence survivor candidates are identified
 
 import React from 'react';
 import { SurvivorAlertData } from '../../types/simulation';
