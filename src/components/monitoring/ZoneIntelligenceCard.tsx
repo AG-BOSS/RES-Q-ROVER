@@ -46,27 +46,27 @@ export const ZoneIntelligenceCard: React.FC<ZoneIntelligenceCardProps> = ({ grid
   const totalAccessibleCount = accessibleZones.length;
 
   return (
-    <div className="bg-command-surface rounded-xl border border-command-border p-3.5 shadow-xl flex flex-col space-y-2.5">
+    <div className="ops-panel p-3.5 flex flex-col space-y-2.5">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-command-border pb-2">
         <div className="flex items-center space-x-2">
-          <BrainCircuit className="w-4 h-4 text-cyan-400" />
+          <BrainCircuit className="w-4 h-4 text-orange-400" />
           <h3 className="text-xs font-bold text-gray-200 uppercase tracking-wider font-mono">
-            ZONE INTELLIGENCE
+            Sector intelligence
           </h3>
         </div>
-        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950/80 text-cyan-300 border border-cyan-800/60 font-semibold">
-          TACTICAL STATE
+        <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-orange-950/80 text-orange-300 border border-orange-800/60 font-semibold">
+          TRIAGE COUNTS
         </span>
       </div>
 
       {/* Intelligence Metric Grid */}
       <div className="grid grid-cols-2 gap-2 text-xs font-mono">
         {/* High-probability zones */}
-        <div className="p-2 rounded-lg bg-command-surfaceLight/80 border border-command-border flex items-center justify-between">
+        <div className="p-2 rounded-sm bg-command-surfaceLight/80 border border-command-border flex items-center justify-between">
           <div className="flex items-center space-x-1.5 min-w-0 pr-1">
             <Target className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-            <span className="text-gray-300 text-[11px] truncate">High-probability zones</span>
+            <span className="text-gray-300 text-[11px]">High-probability zones</span>
           </div>
           <span className="text-sm font-bold font-mono text-rose-400">
             {highProbabilityCount}
@@ -74,10 +74,10 @@ export const ZoneIntelligenceCard: React.FC<ZoneIntelligenceCardProps> = ({ grid
         </div>
 
         {/* Deep-scanned candidates */}
-        <div className="p-2 rounded-lg bg-command-surfaceLight/80 border border-command-border flex items-center justify-between">
+        <div className="p-2 rounded-sm bg-command-surfaceLight/80 border border-command-border flex items-center justify-between">
           <div className="flex items-center space-x-1.5 min-w-0 pr-1">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <span className="text-gray-300 text-[11px] truncate">Deep-scanned candidates</span>
+            <span className="text-gray-300 text-[11px]">Deep-scanned candidates</span>
           </div>
           <span className="text-sm font-bold font-mono text-emerald-400">
             {deepScannedCandidatesCount}
@@ -85,10 +85,10 @@ export const ZoneIntelligenceCard: React.FC<ZoneIntelligenceCardProps> = ({ grid
         </div>
 
         {/* Unresolved zones */}
-        <div className="p-2 rounded-lg bg-command-surfaceLight/80 border border-command-border flex items-center justify-between">
+        <div className="p-2 rounded-sm bg-command-surfaceLight/80 border border-command-border flex items-center justify-between">
           <div className="flex items-center space-x-1.5 min-w-0 pr-1">
             <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span className="text-gray-300 text-[11px] truncate">Unresolved zones</span>
+            <span className="text-gray-300 text-[11px]">Unresolved zones</span>
           </div>
           <span className="text-sm font-bold font-mono text-amber-400">
             {unresolvedCount}
@@ -96,10 +96,10 @@ export const ZoneIntelligenceCard: React.FC<ZoneIntelligenceCardProps> = ({ grid
         </div>
 
         {/* Hazard zones */}
-        <div className="p-2 rounded-lg bg-command-surfaceLight/80 border border-command-border flex items-center justify-between">
+        <div className="p-2 rounded-sm bg-command-surfaceLight/80 border border-command-border flex items-center justify-between">
           <div className="flex items-center space-x-1.5 min-w-0 pr-1">
             <Flame className="w-3.5 h-3.5 text-red-400 shrink-0" />
-            <span className="text-gray-300 text-[11px] truncate">Hazard zones</span>
+            <span className="text-gray-300 text-[11px]">Hazard zones</span>
           </div>
           <span className="text-sm font-bold font-mono text-red-400">
             {hazardZonesCount}
@@ -108,16 +108,16 @@ export const ZoneIntelligenceCard: React.FC<ZoneIntelligenceCardProps> = ({ grid
       </div>
 
       {/* Searched zones coverage bar */}
-      <div className="p-2 rounded-lg bg-command-bg/70 border border-command-border flex items-center justify-between text-[11px] font-mono">
+      <div className="p-2 rounded-sm bg-command-bg/70 border border-command-border flex items-center justify-between text-[11px] font-mono">
         <div className="flex items-center space-x-1.5">
-          <CheckCircle2 className="w-3.5 h-3.5 text-telemetry-cyan shrink-0" />
+          <CheckCircle2 className="w-3.5 h-3.5 text-rescue-orange shrink-0" />
           <span className="text-gray-400">Searched zones</span>
         </div>
         <div className="flex items-baseline space-x-1">
-          <span className="text-xs font-bold text-telemetry-cyan">{searchedCount}</span>
-          <span className="text-gray-500">/</span>
+          <span className="text-xs font-bold text-rescue-orange">{searchedCount}</span>
+          <span className="text-gray-400">/</span>
           <span className="text-gray-400">{totalAccessibleCount} accessible</span>
-          <span className="text-gray-500 text-[10px]">
+          <span className="text-gray-400 text-[11px]">
             ({totalAccessibleCount > 0 ? Math.round((searchedCount / totalAccessibleCount) * 100) : 0}%)
           </span>
         </div>

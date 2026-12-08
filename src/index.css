@@ -1,26 +1,49 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
-
 @import "tailwindcss/base";
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
+/*
+ * RES-Q ROVER — Golden Hour Rescue Operations Board
+ * Field incident board + rescue cartography: asphalt charcoal equipment
+ * plates, map-paper, safety orange, rescue yellow, red only for danger.
+ * The environment palette shifts with the disaster mode via [data-mode].
+ */
+
 :root {
   color-scheme: dark;
-  --bg-main: #06090f;
-  --panel-bg: #0b111c;
-  --border-subtle: #192338;
-  --cyan-glow: rgba(0, 240, 255, 0.15);
-  --red-glow: rgba(239, 68, 68, 0.2);
+  --rescue-orange: #f06414;
+  --rescue-yellow: #f5b921;
+  --rescue-red: #d92d20;
+  --paper: #f0ead8;
+}
+
+/* Earthquake: concrete, dust, rust */
+[data-mode="EARTHQUAKE"] {
+  --ops-bg: 22 19 16;
+  --ops-surface: 33 29 24;
+  --ops-surface-light: 46 40 33;
+  --ops-border: 92 79 63;
+  --ops-border-highlight: 133 113 88;
+  --ops-accent-soft: rgba(240, 100, 20, 0.14);
+}
+
+/* Flood: deep water, mud, waterline */
+[data-mode="FLOOD"] {
+  --ops-bg: 12 23 27;
+  --ops-surface: 18 35 41;
+  --ops-surface-light: 27 50 58;
+  --ops-border: 55 90 100;
+  --ops-border-highlight: 84 128 140;
+  --ops-accent-soft: rgba(42, 157, 143, 0.16);
 }
 
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--bg-main);
-  color: #e2e8f0;
-  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #161310;
+  color: #f0ead8;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
   overflow-x: hidden;
-  user-select: none;
 }
 
 #root {
@@ -28,66 +51,102 @@ body {
   width: 100%;
 }
 
-/* Custom Tactical Scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+::selection {
+  background: var(--rescue-orange);
+  color: #171310;
 }
 
-::-webkit-scrollbar-track {
-  background: #090e17;
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--rescue-yellow);
+  outline-offset: 2px;
 }
 
-::-webkit-scrollbar-thumb {
-  background: #1f2d45;
-  border-radius: 3px;
+/* Panel headings read like stencilled equipment-plate labels */
+h2, h3 {
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  letter-spacing: 0.06em;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #2e4366;
+/* Equipment plate: squared, clipped corner, thin rule, top tick */
+.ops-panel {
+  position: relative;
+  background: rgb(var(--ops-surface));
+  border: 1px solid rgb(var(--ops-border));
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+.ops-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 3px;
+  background: var(--rescue-orange);
 }
 
-/* HUD Panels and Scanlines */
-.tactical-panel {
-  background: rgba(13, 19, 31, 0.85);
-  backdrop-filter: blur(12px);
-  border: 1px solid #1f2d45;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+/* Triage tag: clipped corner + punched hole, like a rescue tag */
+.triage-tag {
+  position: relative;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+}
+.triage-tag::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: rgb(var(--ops-bg));
+  border: 1px solid rgb(var(--ops-border-highlight));
 }
 
-.tactical-panel-cyan {
-  border-color: rgba(0, 240, 255, 0.3);
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.08);
-}
-
-.tactical-panel-alert {
-  border-color: rgba(239, 68, 68, 0.5);
-  box-shadow: 0 0 25px rgba(239, 68, 68, 0.2);
-}
-
-.scanline {
-  background: linear-gradient(
-    to bottom,
-    rgba(255,255,255,0),
-    rgba(255,255,255,0) 50%,
-    rgba(0, 240, 255, 0.04) 50%,
-    rgba(0, 240, 255, 0.04)
+/* Hazard striping — used only where there is an actual hazard */
+.hazard-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--rescue-yellow) 0 10px,
+    #171310 10px 20px
   );
-  background-size: 100% 4px;
 }
 
-/* Pulse glow for alerts */
+/* Map-paper texture for the sector map surround */
+.map-paper {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(rgba(23, 19, 16, 0.055) 1px, transparent 1px),
+    linear-gradient(rgba(23, 19, 16, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 19, 16, 0.045) 1px, transparent 1px);
+  background-size: 22px 22px, 44px 44px, 44px 44px;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: rgb(var(--ops-bg, 22 19 16)); }
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--ops-border, 92 79 63));
+  border: 2px solid rgb(var(--ops-bg, 22 19 16));
+}
+::-webkit-scrollbar-thumb:hover { background: var(--rescue-orange); }
+
+/* Survivor alert modal: hard blink border, no glow */
 @keyframes alert-pulse {
-  0%, 100% {
-    box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
-    border-color: rgba(239, 68, 68, 0.8);
-  }
-  50% {
-    box-shadow: 0 0 30px rgba(239, 68, 68, 0.7);
-    border-color: #ef4444;
-  }
+  0%, 100% { border-color: var(--rescue-red); }
+  50% { border-color: var(--rescue-yellow); }
 }
+.alert-flashing { animation: alert-pulse 1.2s infinite ease-in-out; }
 
-.alert-flashing {
-  animation: alert-pulse 1.2s infinite ease-in-out;
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in { animation: fade-in 0.18s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

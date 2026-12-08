@@ -6,17 +6,15 @@
 // 4. HIGH-HAZARD ZONE
 
 import React, { useState, useMemo } from 'react';
-import { Zone, RoverKinematics } from '../../types/simulation';
+import { Zone, RoverKinematics, RoverState } from '../../types/simulation';
 import {
   Crosshair,
   ShieldAlert,
-  AlertTriangle,
   Flame,
   HelpCircle,
   Navigation,
   ChevronRight,
-  TrendingUp,
-} from 'lucide-react';
+  } from 'lucide-react';
 
 export type PriorityCategory =
   | 'SURVIVOR CANDIDATE'
@@ -44,6 +42,7 @@ interface RescuePriorityPanelProps {
   roverKinematics: RoverKinematics;
   selectedZoneId?: string;
   onSelectZone: (zone: Zone) => void;
+  state: RoverState;
 }
 
 export const RescuePriorityPanel: React.FC<RescuePriorityPanelProps> = ({
@@ -51,8 +50,13 @@ export const RescuePriorityPanel: React.FC<RescuePriorityPanelProps> = ({
   roverKinematics,
   selectedZoneId,
   onSelectZone,
+  state,
 }) => {
   const [filter, setFilter] = useState<'ALL' | PriorityCategory>('ALL');
+  const gridSignature = grid
+    .flat()
+    .map(z => `${z.searchStatus}:${z.finalProbability ?? ''}:${z.deepScanResult?.status ?? ''}`)
+    .join('|');
 
   // Derive relevant priority items using ONLY intelligence from Phase 2A-2D & 3A
   const priorityItems = useMemo(() => {
@@ -170,7 +174,8 @@ export const RescuePriorityPanel: React.FC<RescuePriorityPanelProps> = ({
       }
       return a.distanceMeters - b.distanceMeters;
     });
-  }, [grid, roverKinematics.x, roverKinematics.y]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [grid, gridSignature, roverKinematics.x, roverKinematics.y]);
 
   const filteredItems = useMemo(() => {
     if (filter === 'ALL') return priorityItems;
@@ -181,11 +186,11 @@ export const RescuePriorityPanel: React.FC<RescuePriorityPanelProps> = ({
     switch (category) {
       case 'SURVIVOR CANDIDATE':
         return {
-          border: 'border-purple-500/50 hover:border-purple-400 bg-purple-950/20',
-          activeRing: 'ring-1 ring-purple-400 bg-purple-950/40',
-          badge: 'bg-purple-900/80 text-purple-200 border-purple-600/80',
-          icon: <ShieldAlert className="w-3.5 h-3.5 text-purple-400 shrink-0" />,
-          accentText: 'text-purple-300',
+          border: 'border-orange-500/60 hover:border-orange-400 bg-orange-950/25',
+          activeRing: 'ring-1 ring-orange-400 bg-orange-950/40',
+          badge: 'bg-orange-600 text-black border-orange-400',
+          icon: <ShieldAlert className="w-3.5 h-3.5 text-orange-400 shrink-0" />,
+          accentText: 'text-orange-300',
         };
       case 'HIGH-PROBABILITY ZONE':
         return {
@@ -215,28 +220,27 @@ export const RescuePriorityPanel: React.FC<RescuePriorityPanelProps> = ({
   };
 
   const candidateCount = priorityItems.filter(i => i.category === 'SURVIVOR CANDIDATE').length;
-  const highProbCount = priorityItems.filter(i => i.category === 'HIGH-PROBABILITY ZONE').length;
   const unresolvedCount = priorityItems.filter(i => i.category === 'UNRESOLVED ZONE').length;
   const hazardCount = priorityItems.filter(i => i.category === 'HIGH-HAZARD ZONE').length;
 
   return (
-    <div className="bg-command-surface rounded-xl border border-command-border p-3 shadow-xl flex flex-col h-full min-h-[220px]">
+    <div className="ops-panel p-3 flex flex-col h-full min-h-[220px]">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-command-border pb-1.5 mb-2">
         <div className="flex items-center space-x-2">
-          <Crosshair className="w-3.5 h-3.5 text-cyan-400" />
+          <Crosshair className="w-3.5 h-3.5 text-orange-400" />
           <h3 className="text-xs font-bold text-gray-200 uppercase tracking-wider font-mono">
-            RESCUE PRIORITY [{priorityItems.length}]
+            Rescue priority — triage tags [{priorityItems.length}]
           </h3>
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center space-x-1 font-mono text-[9px]">
+        <div className="flex items-center space-x-1 font-mono text-[11px]">
           <button
             onClick={() => setFilter('ALL')}
             className={`px-1.5 py-0.5 rounded transition ${
               filter === 'ALL'
-                ? 'bg-slate-700 text-white font-bold'
+                ? 'bg-orange-700 text-white font-bold'
                 : 'text-gray-400 hover:text-gray-200'
             }`}
           >
@@ -246,8 +250,8 @@ export const RescuePriorityPanel: React.FC<RescuePriorityPanelProps> = ({
             onClick={() => setFilter('SURVIVOR CANDIDATE')}
             className={`px-1.5 py-0.5 rounded transition ${
               filter === 'SURVIVOR CANDIDATE'
-                ? 'bg-purple-900/80 text-purple-200 font-bold border border-purple-700'
-                : 'text-gray-400 hover:text-purple-300'
+                ? 'bg-amber-900/80 text-amber-200 font-bold border border-amber-700'
+                : 'text-gray-400 hover:text-amber-300'
             }`}
           >
             CANDIDATE ({candidateCount})
@@ -278,10 +282,18 @@ export const RescuePriorityPanel: React.FC<RescuePriorityPanelProps> = ({
       {/* Priority Sectors Scrollable List */}
       <div className="flex-1 overflow-y-auto space-y-1.5 pr-1 font-mono text-xs">
         {filteredItems.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center text-gray-500 py-6">
-            <span className="text-xs">No priority zones identified yet.</span>
-            <span className="text-[10px] text-gray-600 mt-0.5">
-              Rover will populate priority sectors as reconnaissance proceeds.
+          <div className="h-full flex flex-col items-center justify-center text-center text-gray-400 py-6">
+            <span className="text-sm">
+              {filter !== 'ALL'
+                ? 'No sectors in this triage category yet.'
+                : state === 'IDLE'
+                  ? 'No triage tags yet — start the mission.'
+                  : state === 'COMPLETE'
+                    ? 'Mission complete with no priority sectors.'
+                    : 'No priority sectors identified yet.'}
+            </span>
+            <span className="text-[12px] text-gray-300 mt-0.5">
+              Candidates, unresolved zones and high hazards are tagged here as the rover finds them.
             </span>
           </div>
         ) : (
@@ -293,7 +305,7 @@ export const RescuePriorityPanel: React.FC<RescuePriorityPanelProps> = ({
               <div
                 key={item.zoneId}
                 onClick={() => onSelectZone(item.zone)}
-                className={`flex flex-col p-2 rounded-lg border transition cursor-pointer ${
+                className={`triage-tag flex flex-col p-2 border transition cursor-pointer ${
                   isSelected ? theme.activeRing : theme.border
                 }`}
                 title={`Click to inspect Zone ${item.zoneId} in telemetry & assessment cards`}
@@ -302,11 +314,11 @@ export const RescuePriorityPanel: React.FC<RescuePriorityPanelProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-1.5 min-w-0">
                     {theme.icon}
-                    <span className="px-1.5 py-0.2 rounded font-bold text-[10.5px] bg-cyan-950 text-cyan-300 border border-cyan-800 shrink-0">
+                    <span className="px-1.5 py-0.5 rounded font-bold text-[11px] bg-orange-950 text-orange-300 border border-orange-800 shrink-0">
                       {item.zoneId}
                     </span>
                     <span
-                      className={`px-1.5 py-0.2 rounded text-[9px] font-bold border uppercase tracking-wider ${theme.badge}`}
+                      className={`px-1.5 py-0.5 rounded text-[11px] font-bold border uppercase tracking-wider ${theme.badge}`}
                     >
                       {item.category}
                     </span>
@@ -314,24 +326,24 @@ export const RescuePriorityPanel: React.FC<RescuePriorityPanelProps> = ({
 
                   <div className="flex items-center space-x-1.5 shrink-0 ml-1">
                     {item.survivorProbability !== undefined && (
-                      <span className="px-1.5 py-0.2 rounded font-bold text-[10px] bg-slate-800 text-cyan-300 border border-slate-700">
+                      <span className="px-1.5 py-0.5 rounded font-bold text-[11px] bg-command-surfaceLight text-orange-300 border border-command-border">
                         {item.survivorProbability}% PROB
                       </span>
                     )}
-                    <span className="flex items-center space-x-0.5 px-1 py-0.2 rounded text-[9px] font-mono text-gray-400 bg-slate-900 border border-slate-800">
-                      <Navigation className="w-2.5 h-2.5 text-cyan-400" />
+                    <span className="flex items-center space-x-0.5 px-1 py-0.5 rounded text-[11px] font-mono text-gray-400 bg-command-surfaceLight border border-command-border">
+                      <Navigation className="w-2.5 h-2.5 text-orange-400" />
                       <span>{item.distanceMeters === 0 ? 'AT SECTOR' : `${item.distanceMeters}m`}</span>
                     </span>
                   </div>
                 </div>
 
                 {/* Evidence & Importance Rationale */}
-                <p className="text-[10px] text-gray-300 mt-1 pl-5 line-clamp-1">
+                <p className="text-[11px] text-gray-300 mt-1 pl-5 ">
                   {item.importanceReason}
                 </p>
 
                 {/* Metadata Row: Evidence strength, Confidence, Hazard */}
-                <div className="flex items-center justify-between text-[9px] text-gray-400 mt-1 pl-5">
+                <div className="flex items-center justify-between text-[11px] text-gray-400 mt-1 pl-5">
                   <div className="flex items-center space-x-2">
                     <span className="text-gray-400">
                       EVIDENCE: <strong className="text-gray-200">{item.evidenceSummary}</strong>
@@ -342,9 +354,9 @@ export const RescuePriorityPanel: React.FC<RescuePriorityPanelProps> = ({
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center space-x-0.5 text-gray-500">
+                  <div className="flex items-center space-x-0.5 text-gray-400">
                     <span>INSPECT</span>
-                    <ChevronRight className="w-3 h-3 text-gray-600" />
+                    <ChevronRight className="w-3 h-3 text-gray-400" />
                   </div>
                 </div>
               </div>
@@ -354,11 +366,11 @@ export const RescuePriorityPanel: React.FC<RescuePriorityPanelProps> = ({
       </div>
 
       {/* Footer Info */}
-      <div className="border-t border-command-border pt-1 mt-1 flex items-center justify-between text-[9px] text-gray-500 font-mono">
-        <span className="text-cyan-400/80 font-medium truncate">
-          * Click any sector to inspect sensor fusion & telemetry.
+      <div className="border-t border-command-border pt-1 mt-1 flex items-center justify-between text-[11px] text-gray-400 font-mono">
+        <span className="text-orange-400/80 font-medium">
+          Click a tag to inspect that sector's sensors and assessment.
         </span>
-        <span className="text-gray-500 shrink-0 ml-1">
+        <span className="text-gray-400 shrink-0 ml-1">
           {filteredItems.length} / {priorityItems.length} LISTED
         </span>
       </div>

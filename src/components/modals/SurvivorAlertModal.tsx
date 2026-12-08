@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { SurvivorAlertData } from '../../types/simulation';
-import { AlertOctagon, HeartHandshake, ShieldAlert, CheckCircle2, Siren } from 'lucide-react';
+import { HeartHandshake, CheckCircle2, Siren } from 'lucide-react';
 
 interface SurvivorAlertModalProps {
   alert: SurvivorAlertData | null;
@@ -14,33 +14,33 @@ export const SurvivorAlertModal: React.FC<SurvivorAlertModalProps> = ({ alert, o
   if (!alert) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-      <div className="bg-command-surface border-2 border-red-500 rounded-2xl max-w-lg w-full p-6 shadow-2xl alert-flashing text-gray-100 flex flex-col space-y-4 relative overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80  animate-fade-in">
+      <div className="ops-panel border-2 border-rescue-red max-w-lg w-full p-6 shadow-none alert-flashing text-gray-100 flex flex-col space-y-4 relative overflow-hidden">
         {/* Top Emergency Banner */}
         <div className="flex items-center space-x-3 text-red-500">
           <Siren className="w-8 h-8 animate-bounce" />
           <div>
             <div className="text-xs font-mono font-extrabold uppercase tracking-widest text-red-400">
-              🚨 CRITICAL RESCUE DISPATCH ALERT
+              Survivor candidate — rescue triage alert
             </div>
             <h2 className="text-xl font-black font-mono tracking-tight text-white">
-              SURVIVOR LOCATED AT SECTOR {alert.zoneId}
+              Candidate sector {alert.zoneId} — send human rescuers to verify
             </h2>
           </div>
         </div>
 
         {/* Core Metrics Card */}
-        <div className="grid grid-cols-3 gap-3 bg-command-surfaceLight p-3.5 rounded-xl border border-red-900/60 text-center font-mono">
+        <div className="grid grid-cols-3 gap-3 bg-command-surfaceLight p-3.5 rounded-sm border border-red-900/60 text-center font-mono">
           <div className="p-2 rounded bg-black/40 border border-command-border">
-            <span className="text-[10px] text-gray-400 block">ID Reference</span>
+            <span className="text-[11px] text-gray-400 block">ID Reference</span>
             <span className="text-sm font-bold text-gray-200">{alert.survivorId}</span>
           </div>
           <div className="p-2 rounded bg-black/40 border border-command-border">
-            <span className="text-[10px] text-gray-400 block">Fused Probability</span>
+            <span className="text-[11px] text-gray-400 block">Estimated probability</span>
             <span className="text-base font-extrabold text-red-400">{alert.estimatedProbability}%</span>
           </div>
           <div className="p-2 rounded bg-black/40 border border-command-border">
-            <span className="text-[10px] text-gray-400 block">Hazard Level</span>
+            <span className="text-[11px] text-gray-400 block">Hazard Level</span>
             <span
               className={`text-sm font-bold ${
                 alert.hazardLevel === 'HIGH'
@@ -59,12 +59,12 @@ export const SurvivorAlertModal: React.FC<SurvivorAlertModalProps> = ({ alert, o
         <div className="space-y-2 font-mono text-xs">
           <div className="text-gray-300 font-semibold flex items-center space-x-1.5">
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>Multi-Spectral Life Sign Verification:</span>
+            <span>Corroborating sensor evidence:</span>
           </div>
-          <div className="bg-command-bg/90 p-3 rounded-xl border border-command-border space-y-1.5">
+          <div className="bg-command-bg/90 p-3 rounded-sm border border-command-border space-y-1.5">
             {alert.evidenceBreakdown.map((ev, i) => (
               <div key={i} className="flex items-center space-x-2 text-[11px] text-gray-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-telemetry-cyan" />
+                <span className="w-1.5 h-1.5 rounded-sm bg-rescue-orange" />
                 <span>{ev}</span>
               </div>
             ))}
@@ -72,9 +72,9 @@ export const SurvivorAlertModal: React.FC<SurvivorAlertModalProps> = ({ alert, o
         </div>
 
         {/* Recommended Rescue Action */}
-        <div className="bg-red-950/40 border border-red-800/60 rounded-xl p-3 font-mono text-xs text-red-200">
-          <span className="text-[10px] text-red-400 block font-bold uppercase tracking-wider mb-0.5">
-            RECOMMENDED EXTRACTION PROTOCOL:
+        <div className="bg-red-950/40 border border-red-800/60 rounded-sm p-3 font-mono text-xs text-red-200">
+          <span className="text-[11px] text-red-400 block font-bold uppercase tracking-wider mb-0.5">
+            Recommended next step:
           </span>
           {alert.recommendedAction}
         </div>
@@ -83,16 +83,16 @@ export const SurvivorAlertModal: React.FC<SurvivorAlertModalProps> = ({ alert, o
         <div className="pt-2 flex justify-end">
           <button
             onClick={onAcknowledge}
-            className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 active:scale-98 text-white font-mono font-extrabold text-sm tracking-wider shadow-lg shadow-red-900/50 transition-all flex items-center justify-center space-x-2"
+            className="w-full py-3 rounded-sm bg-rescue-orange hover:bg-rescue-yellow text-black active:scale-98 text-white font-mono font-extrabold text-sm tracking-wider shadow-none shadow-none transition-all flex items-center justify-center space-x-2"
           >
             <HeartHandshake className="w-5 h-5" />
-            <span>ACKNOWLEDGE & DISPATCH RESCUE CREW</span>
+            <span>Acknowledge — keep searching</span>
           </button>
         </div>
 
         {/* Disclaimer note */}
-        <div className="text-[9px] font-mono text-gray-500 text-center">
-          Simulated Survivor Probability based on autonomous multi-sensor verification pass.
+        <div className="text-[11px] font-mono text-gray-400 text-center">
+          Simulated proof-of-concept — a candidate for human verification, not confirmed life signs.
         </div>
       </div>
     </div>

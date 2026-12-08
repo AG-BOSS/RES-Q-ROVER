@@ -17,7 +17,6 @@ import {
   Pause,
   CheckCircle2,
   Scan,
-  ChevronRight,
   Radio,
 } from 'lucide-react';
 
@@ -29,7 +28,7 @@ interface MissionTimelineProps {
 export const MissionTimeline: React.FC<MissionTimelineProps> = ({ logs, onSelectZone }) => {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [filter, setFilter] = useState<'ALL' | 'CANDIDATES' | 'HAZARDS' | 'ANOMALIES' | 'SYSTEM'>('ALL');
-  const [autoScroll, setAutoScroll] = useState<boolean>(true);
+  const [autoScroll] = useState<boolean>(true);
 
   // Auto-scroll to top of newest events if enabled
   useEffect(() => {
@@ -71,9 +70,9 @@ export const MissionTimeline: React.FC<MissionTimelineProps> = ({ logs, onSelect
       case 'SURVIVOR_CANDIDATE_IDENTIFIED':
         return {
           label: 'SURVIVOR CANDIDATE',
-          border: 'border-purple-500/60 bg-purple-950/40 text-purple-200',
-          accent: 'text-purple-300',
-          icon: <ShieldAlert className="w-3.5 h-3.5 text-purple-400 shrink-0" />,
+          border: 'border-amber-500/60 bg-amber-950/40 text-amber-200',
+          accent: 'text-amber-300',
+          icon: <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0" />,
         };
       case 'HIGH_PROBABILITY_ZONE':
         return {
@@ -85,9 +84,9 @@ export const MissionTimeline: React.FC<MissionTimelineProps> = ({ logs, onSelect
       case 'DEEP_SCAN_STARTED':
         return {
           label: 'DEEP SCAN',
-          border: 'border-violet-500/60 bg-violet-950/40 text-violet-200',
-          accent: 'text-violet-300',
-          icon: <Scan className="w-3.5 h-3.5 text-violet-400 shrink-0 animate-pulse" />,
+          border: 'border-amber-500/60 bg-amber-950/40 text-amber-200',
+          accent: 'text-amber-300',
+          icon: <Scan className="w-3.5 h-3.5 text-amber-400 shrink-0 animate-pulse" />,
         };
       case 'UNRESOLVED_ANOMALY':
         return {
@@ -113,16 +112,16 @@ export const MissionTimeline: React.FC<MissionTimelineProps> = ({ logs, onSelect
       case 'ZONE_ENTERED':
         return {
           label: 'ZONE ENTERED',
-          border: 'border-sky-600/60 bg-sky-950/40 text-sky-200',
-          accent: 'text-sky-300',
-          icon: <Compass className="w-3.5 h-3.5 text-sky-400 shrink-0" />,
+          border: 'border-teal-600/60 bg-teal-950/40 text-teal-200',
+          accent: 'text-teal-300',
+          icon: <Compass className="w-3.5 h-3.5 text-teal-400 shrink-0" />,
         };
       case 'MISSION_STARTED':
         return {
           label: 'MISSION STARTED',
-          border: 'border-cyan-500/60 bg-cyan-950/40 text-cyan-200',
-          accent: 'text-cyan-300',
-          icon: <Play className="w-3.5 h-3.5 text-cyan-400 shrink-0" />,
+          border: 'border-orange-500/60 bg-orange-950/40 text-orange-200',
+          accent: 'text-orange-300',
+          icon: <Play className="w-3.5 h-3.5 text-orange-400 shrink-0" />,
         };
       case 'MISSION_RESUMED':
         return {
@@ -134,21 +133,21 @@ export const MissionTimeline: React.FC<MissionTimelineProps> = ({ logs, onSelect
       case 'MISSION_PAUSED':
         return {
           label: 'MISSION PAUSED',
-          border: 'border-slate-600 bg-slate-900 text-slate-300',
+          border: 'border-command-border bg-command-surfaceLight text-slate-300',
           accent: 'text-slate-300',
-          icon: <Pause className="w-3.5 h-3.5 text-slate-400 shrink-0" />,
+          icon: <Pause className="w-3.5 h-3.5 text-gray-300 shrink-0" />,
         };
       case 'MISSION_COMPLETED':
         return {
           label: 'MISSION COMPLETED',
-          border: 'border-cyan-400/80 bg-cyan-950/60 text-cyan-100',
-          accent: 'text-cyan-200',
-          icon: <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" />,
+          border: 'border-orange-400/80 bg-orange-950/60 text-orange-100',
+          accent: 'text-orange-200',
+          icon: <CheckCircle2 className="w-3.5 h-3.5 text-orange-400 shrink-0" />,
         };
       default:
         return {
           label: String(type),
-          border: 'border-slate-700 bg-slate-900 text-gray-300',
+          border: 'border-command-border bg-command-surfaceLight text-gray-300',
           accent: 'text-gray-300',
           icon: <Radio className="w-3.5 h-3.5 text-gray-400 shrink-0" />,
         };
@@ -156,23 +155,23 @@ export const MissionTimeline: React.FC<MissionTimelineProps> = ({ logs, onSelect
   };
 
   return (
-    <div className="bg-command-surface rounded-xl border border-command-border p-3 shadow-xl flex flex-col h-full min-h-[220px]">
+    <div className="ops-panel p-3 flex flex-col h-full min-h-[220px]">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-command-border pb-1.5 mb-2">
         <div className="flex items-center space-x-2">
-          <Terminal className="w-3.5 h-3.5 text-cyan-400" />
+          <Terminal className="w-3.5 h-3.5 text-orange-400" />
           <h3 className="text-xs font-bold text-gray-200 uppercase tracking-wider font-mono">
-            MISSION TIMELINE [{logs.length}]
+            Radio log [{logs.length}]
           </h3>
         </div>
 
         {/* Category Filters */}
-        <div className="flex items-center space-x-1 font-mono text-[9px]">
+        <div className="flex items-center space-x-1 font-mono text-[11px]">
           <button
             onClick={() => setFilter('ALL')}
             className={`px-1.5 py-0.5 rounded transition ${
               filter === 'ALL'
-                ? 'bg-slate-700 text-white font-bold'
+                ? 'bg-orange-700 text-white font-bold'
                 : 'text-gray-400 hover:text-gray-200'
             }`}
           >
@@ -182,8 +181,8 @@ export const MissionTimeline: React.FC<MissionTimelineProps> = ({ logs, onSelect
             onClick={() => setFilter('CANDIDATES')}
             className={`px-1.5 py-0.5 rounded transition ${
               filter === 'CANDIDATES'
-                ? 'bg-purple-900/80 text-purple-200 font-bold border border-purple-700'
-                : 'text-gray-400 hover:text-purple-300'
+                ? 'bg-amber-900/80 text-amber-200 font-bold border border-amber-700'
+                : 'text-gray-400 hover:text-amber-300'
             }`}
           >
             CANDIDATE
@@ -212,8 +211,8 @@ export const MissionTimeline: React.FC<MissionTimelineProps> = ({ logs, onSelect
             onClick={() => setFilter('SYSTEM')}
             className={`px-1.5 py-0.5 rounded transition ${
               filter === 'SYSTEM'
-                ? 'bg-sky-900/80 text-sky-200 font-bold border border-sky-700'
-                : 'text-gray-400 hover:text-sky-300'
+                ? 'bg-teal-900/80 text-teal-200 font-bold border border-teal-700'
+                : 'text-gray-400 hover:text-teal-300'
             }`}
           >
             SYSTEM
@@ -224,10 +223,10 @@ export const MissionTimeline: React.FC<MissionTimelineProps> = ({ logs, onSelect
       {/* Chronological Event Stream */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto space-y-1.5 pr-1 font-mono text-xs">
         {filteredLogs.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center text-gray-500 py-6">
-            <span className="text-xs">No mission events matching filter.</span>
-            <span className="text-[10px] text-gray-600 mt-0.5">
-              Start simulation to begin real-time telemetry streaming.
+          <div className="h-full flex flex-col items-center justify-center text-center text-gray-400 py-6">
+            <span className="text-sm">No radio-log entries in this category.</span>
+            <span className="text-[12px] text-gray-300 mt-0.5">
+              Start the mission and every sector entry, Deep Scan and alert is logged here at T+.
             </span>
           </div>
         ) : (
@@ -236,27 +235,27 @@ export const MissionTimeline: React.FC<MissionTimelineProps> = ({ logs, onSelect
             return (
               <div
                 key={log.id}
-                className="flex flex-col p-1.5 rounded-lg border border-slate-800/80 hover:border-slate-700 bg-slate-900/30 hover:bg-slate-900/60 transition-colors"
+                className="flex flex-col p-1.5 rounded-sm border border-command-border hover:border-command-border bg-command-surfaceLight hover:bg-command-surfaceLight transition-colors"
               >
                 {/* Event Header Row */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-1.5 min-w-0">
                     {badge.icon}
                     <span
-                      className={`px-1.5 py-0.2 rounded text-[8.5px] font-bold border uppercase tracking-wider shrink-0 ${badge.border}`}
+                      className={`px-1.5 py-0.5 rounded text-[11px] font-bold border uppercase tracking-wider shrink-0 ${badge.border}`}
                     >
                       {badge.label}
                     </span>
                     {log.zoneId && (
                       <button
                         onClick={() => onSelectZone && onSelectZone(log.zoneId!)}
-                        className="px-1.5 py-0.2 rounded font-bold text-[9.5px] bg-cyan-950 text-cyan-300 border border-cyan-800 hover:bg-cyan-900/80 transition shrink-0"
+                        className="px-1.5 py-0.5 rounded font-bold text-[11px] bg-orange-950 text-orange-300 border border-orange-800 hover:bg-orange-900/80 transition shrink-0"
                         title={`Click to inspect Zone ${log.zoneId}`}
                       >
                         {log.zoneId}
                       </button>
                     )}
-                    <span className="text-gray-200 font-semibold text-[10.5px] truncate">
+                    <span className="text-gray-200 font-semibold text-[11px]">
                       {log.message}
                     </span>
                   </div>
@@ -264,16 +263,16 @@ export const MissionTimeline: React.FC<MissionTimelineProps> = ({ logs, onSelect
                   {/* Badges: Probability / Hazard / Time */}
                   <div className="flex items-center space-x-1 shrink-0 ml-1">
                     {log.probability !== undefined && (
-                      <span className="px-1.5 py-0.2 rounded font-bold text-[9px] bg-slate-800 text-cyan-300 border border-slate-700">
+                      <span className="px-1.5 py-0.5 rounded font-bold text-[11px] bg-command-surfaceLight text-orange-300 border border-command-border">
                         {log.probability}% PROB
                       </span>
                     )}
                     {log.hazardScore !== undefined && (
-                      <span className="px-1.5 py-0.2 rounded font-bold text-[9px] bg-rose-950 text-rose-300 border border-rose-800">
+                      <span className="px-1.5 py-0.5 rounded font-bold text-[11px] bg-rose-950 text-rose-300 border border-rose-800">
                         {log.hazardScore}/100 {log.hazardType ? log.hazardType.slice(0, 4).toUpperCase() : 'HAZ'}
                       </span>
                     )}
-                    <span className="text-[9px] text-gray-500 font-mono flex items-center space-x-0.5">
+                    <span className="text-[11px] text-gray-400 font-mono flex items-center space-x-0.5">
                       <Clock className="w-2.5 h-2.5" />
                       <span>T+{log.relativeSeconds}s</span>
                     </span>
@@ -282,7 +281,7 @@ export const MissionTimeline: React.FC<MissionTimelineProps> = ({ logs, onSelect
 
                 {/* Event Detail Description */}
                 {log.detail && (
-                  <p className="text-[9.5px] text-gray-400 mt-0.5 pl-5 line-clamp-1">
+                  <p className="text-[11px] text-gray-400 mt-0.5 pl-5 ">
                     {log.detail}
                   </p>
                 )}
@@ -293,11 +292,11 @@ export const MissionTimeline: React.FC<MissionTimelineProps> = ({ logs, onSelect
       </div>
 
       {/* Footer / Disclaimer */}
-      <div className="border-t border-command-border pt-1 mt-1 flex items-center justify-between text-[9px] text-gray-500 font-mono">
-        <span className="text-cyan-400/80 font-medium truncate">
-          * Simulated AI proof-of-concept — not real survivor confirmation.
+      <div className="border-t border-command-border pt-1 mt-1 flex items-center justify-between text-[11px] text-gray-400 font-mono">
+        <span className="text-orange-400/80 font-medium">
+          Simulated proof-of-concept — not real survivor confirmation.
         </span>
-        <span className="text-gray-500 shrink-0 ml-1">
+        <span className="text-gray-400 shrink-0 ml-1">
           {filteredLogs.length} / {logs.length} EVENTS
         </span>
       </div>

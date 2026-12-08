@@ -395,16 +395,27 @@ export function createFloodGrid(): Zone[][] {
         inRevisitQueue: false,
       };
 
-      // Deep river channel running diagonally from A3, B3, C4, D4, E5 (Deadly deep water hazard)
+      // Deep river channel running diagonally A3, B3, D4, E5, F5 (impassable
+      // deep water). C4 is the shallow wading ford across the channel: without
+      // a crossing, the channel would split the grid into two regions no
+      // ground rover could travel between.
       if (
         (r === 2 && (c === 0 || c === 1)) ||
-        (r === 3 && (c === 2 || c === 3)) ||
+        (r === 3 && c === 3) ||
         (r === 4 && (c === 4 || c === 5))
       ) {
         zone.terrainType = 'WATER_DEEP';
         zone.hazardScore = 88;
         zone.hazardType = 'DEEP_WATER';
         zone.isAccessible = false; // Impassable for standard ground/shallow wading
+      }
+
+      // Shallow wading ford at C4 (safe operating depth, moderate hazard)
+      if (r === 3 && c === 2) {
+        zone.terrainType = 'WATER_SHALLOW';
+        zone.hazardScore = 45;
+        zone.hazardType = 'DEEP_WATER';
+        zone.isAccessible = true;
       }
 
       // Submerged buildings at B2, D2, E3

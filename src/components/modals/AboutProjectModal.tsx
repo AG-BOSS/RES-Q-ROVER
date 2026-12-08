@@ -1,7 +1,7 @@
 // About RES-Q ROVER Modal (Hackathon Documentation, Physical Architecture & Prototype Scope)
 
 import React, { useState } from 'react';
-import { X, Radio, Cpu, ShieldAlert, Layers, HardDrive, Network, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { X, Radio, CheckCircle2, AlertTriangle } from 'lucide-react';
 
 interface AboutProjectModalProps {
   onClose: () => void;
@@ -11,12 +11,12 @@ export const AboutProjectModal: React.FC<AboutProjectModalProps> = ({ onClose })
   const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'INNOVATION' | 'HARDWARE' | 'LIMITATIONS'>('OVERVIEW');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-command-surface border border-command-border rounded-2xl max-w-3xl w-full p-6 shadow-2xl text-gray-100 flex flex-col space-y-4 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80  animate-fade-in">
+      <div className="ops-panel max-w-3xl w-full p-6 shadow-none text-gray-100 flex flex-col space-y-4 max-h-[90vh] overflow-y-auto">
         {/* Top Header */}
         <div className="flex items-center justify-between border-b border-command-border pb-3">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md">
+            <div className="w-10 h-10 rounded-sm  from-orange-500 to-teal-600 flex items-center justify-center text-white shadow-none">
               <Radio className="w-5 h-5" />
             </div>
             <div>
@@ -30,7 +30,7 @@ export const AboutProjectModal: React.FC<AboutProjectModalProps> = ({ onClose })
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-command-surfaceLight hover:bg-command-border text-gray-400 hover:text-white transition-colors"
+            className="p-1.5 rounded-sm bg-command-surfaceLight hover:bg-command-border text-gray-400 hover:text-white transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -40,9 +40,9 @@ export const AboutProjectModal: React.FC<AboutProjectModalProps> = ({ onClose })
         <div className="flex items-center space-x-2 border-b border-command-border pb-2 text-xs font-mono">
           <button
             onClick={() => setActiveTab('OVERVIEW')}
-            className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
+            className={`px-3 py-1.5 rounded-sm font-bold transition-all ${
               activeTab === 'OVERVIEW'
-                ? 'bg-cyan-950 text-cyan-300 border border-cyan-800'
+                ? 'bg-orange-950 text-orange-300 border border-orange-800'
                 : 'text-gray-400 hover:text-gray-200'
             }`}
           >
@@ -50,7 +50,7 @@ export const AboutProjectModal: React.FC<AboutProjectModalProps> = ({ onClose })
           </button>
           <button
             onClick={() => setActiveTab('INNOVATION')}
-            className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
+            className={`px-3 py-1.5 rounded-sm font-bold transition-all ${
               activeTab === 'INNOVATION'
                 ? 'bg-amber-950 text-amber-300 border border-amber-800'
                 : 'text-gray-400 hover:text-gray-200'
@@ -60,9 +60,9 @@ export const AboutProjectModal: React.FC<AboutProjectModalProps> = ({ onClose })
           </button>
           <button
             onClick={() => setActiveTab('HARDWARE')}
-            className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
+            className={`px-3 py-1.5 rounded-sm font-bold transition-all ${
               activeTab === 'HARDWARE'
-                ? 'bg-purple-950 text-purple-300 border border-purple-800'
+                ? 'bg-amber-950 text-amber-300 border border-amber-800'
                 : 'text-gray-400 hover:text-gray-200'
             }`}
           >
@@ -70,7 +70,7 @@ export const AboutProjectModal: React.FC<AboutProjectModalProps> = ({ onClose })
           </button>
           <button
             onClick={() => setActiveTab('LIMITATIONS')}
-            className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
+            className={`px-3 py-1.5 rounded-sm font-bold transition-all ${
               activeTab === 'LIMITATIONS'
                 ? 'bg-rose-950 text-rose-300 border border-rose-800'
                 : 'text-gray-400 hover:text-gray-200'
@@ -84,7 +84,7 @@ export const AboutProjectModal: React.FC<AboutProjectModalProps> = ({ onClose })
         <div className="text-xs font-mono text-gray-300 space-y-3 leading-relaxed">
           {activeTab === 'OVERVIEW' && (
             <div className="space-y-3">
-              <div className="bg-command-surfaceLight p-3.5 rounded-xl border border-command-border space-y-1.5">
+              <div className="bg-command-surfaceLight p-3.5 rounded-sm border border-command-border space-y-1.5">
                 <h4 className="font-bold text-amber-400 uppercase tracking-wider text-xs">
                   The Disaster Search & Rescue Problem
                 </h4>
@@ -93,8 +93,8 @@ export const AboutProjectModal: React.FC<AboutProjectModalProps> = ({ onClose })
                 </p>
               </div>
 
-              <div className="bg-command-surfaceLight p-3.5 rounded-xl border border-command-border space-y-1.5">
-                <h4 className="font-bold text-cyan-400 uppercase tracking-wider text-xs">
+              <div className="bg-command-surfaceLight p-3.5 rounded-sm border border-command-border space-y-1.5">
+                <h4 className="font-bold text-orange-400 uppercase tracking-wider text-xs">
                   The RES-Q ROVER Solution
                 </h4>
                 <p className="text-gray-300 text-[11.5px]">
@@ -103,15 +103,15 @@ export const AboutProjectModal: React.FC<AboutProjectModalProps> = ({ onClose })
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-1">
-                <div className="p-3 rounded-lg bg-command-bg border border-command-border">
+                <div className="p-3 rounded-sm bg-command-bg border border-command-border">
                   <span className="text-amber-400 font-bold block mb-1">Earthquake Mode</span>
-                  <p className="text-[10.5px] text-gray-400">
+                  <p className="text-[11px] text-gray-400">
                     Optimized for subterranean rubble voids, acoustic knocking extraction, FLIR thermal gaps, and auxiliary CO2 gas pooling.
                   </p>
                 </div>
-                <div className="p-3 rounded-lg bg-command-bg border border-command-border">
-                  <span className="text-blue-400 font-bold block mb-1">Flood Mode</span>
-                  <p className="text-[10.5px] text-gray-400">
+                <div className="p-3 rounded-sm bg-command-bg border border-command-border">
+                  <span className="text-teal-400 font-bold block mb-1">Flood Mode</span>
+                  <p className="text-[11px] text-gray-400">
                     Optimized for bathymetric sonar depth awareness, safe wading corridors, rooftop visual tracking, and submerged structure obstacles.
                   </p>
                 </div>
@@ -126,29 +126,29 @@ export const AboutProjectModal: React.FC<AboutProjectModalProps> = ({ onClose })
               </div>
 
               <div className="space-y-2">
-                <div className="p-2.5 rounded-lg bg-command-surfaceLight border border-command-border">
-                  <span className="text-cyan-400 font-bold block">1. Adaptive Multi-Objective Utility Prioritization</span>
+                <div className="p-2.5 rounded-sm bg-command-surfaceLight border border-command-border">
+                  <span className="text-orange-400 font-bold block">1. Adaptive Multi-Objective Utility Prioritization</span>
                   <p className="text-[11px] text-gray-400 mt-0.5">
                     Selects search targets based on mathematical utility: Survivor Probability + Revisit Urgency - Hazard Risk - Traversal Cost + Accessibility.
                   </p>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-command-surfaceLight border border-command-border">
-                  <span className="text-cyan-400 font-bold block">2. Deep Scan Multi-Pass Verification</span>
+                <div className="p-2.5 rounded-sm bg-command-surfaceLight border border-command-border">
+                  <span className="text-orange-400 font-bold block">2. Deep Scan Multi-Pass Verification</span>
                   <p className="text-[11px] text-gray-400 mt-0.5">
                     Prevents false alerts from machinery or hot pipes. When suspicion exceeds 65%, the rover slows down and performs multi-spectral corroboration before dispatching emergency teams.
                   </p>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-command-surfaceLight border border-command-border">
-                  <span className="text-cyan-400 font-bold block">3. Auxiliary CO2 Gas Delta Modeling</span>
+                <div className="p-2.5 rounded-sm bg-command-surfaceLight border border-command-border">
+                  <span className="text-orange-400 font-bold block">3. Auxiliary CO2 Gas Delta Modeling</span>
                   <p className="text-[11px] text-gray-400 mt-0.5">
                     Never treats fixed CO2 levels as human confirmation. Calibrates local ambient baselines and evaluates biological diffusion deltas (Δppm).
                   </p>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-command-surfaceLight border border-command-border">
-                  <span className="text-cyan-400 font-bold block">4. Unresolved Sector Memory & Revisit Stack</span>
+                <div className="p-2.5 rounded-sm bg-command-surfaceLight border border-command-border">
+                  <span className="text-orange-400 font-bold block">4. Unresolved Sector Memory & Revisit Stack</span>
                   <p className="text-[11px] text-gray-400 mt-0.5">
                     Remembers inconclusive readings (40–69%) and systematically revisits them from alternate angles after clearing high-urgency targets.
                   </p>
@@ -159,8 +159,8 @@ export const AboutProjectModal: React.FC<AboutProjectModalProps> = ({ onClose })
 
           {activeTab === 'HARDWARE' && (
             <div className="space-y-3">
-              <div className="p-3 bg-command-surfaceLight rounded-xl border border-command-border">
-                <h4 className="font-bold text-purple-400 uppercase tracking-wider text-xs mb-1">
+              <div className="p-3 bg-command-surfaceLight rounded-sm border border-command-border">
+                <h4 className="font-bold text-amber-400 uppercase tracking-wider text-xs mb-1">
                   Physical Hardware Integration Roadmap
                 </h4>
                 <p className="text-[11px] text-gray-300 leading-relaxed">
@@ -168,29 +168,29 @@ export const AboutProjectModal: React.FC<AboutProjectModalProps> = ({ onClose })
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 text-[10.5px]">
-                <div className="p-2.5 bg-command-bg rounded-lg border border-command-border space-y-1">
-                  <span className="text-cyan-300 font-bold block">• Compute Unit:</span>
+              <div className="grid grid-cols-2 gap-2 text-[11px]">
+                <div className="p-2.5 bg-command-bg rounded-sm border border-command-border space-y-1">
+                  <span className="text-orange-300 font-bold block">• Compute Unit:</span>
                   <span className="text-gray-400">NVIDIA Jetson Orin Nano / Raspberry Pi 5 with TPU coprocessor</span>
                 </div>
-                <div className="p-2.5 bg-command-bg rounded-lg border border-command-border space-y-1">
-                  <span className="text-cyan-300 font-bold block">• Thermal Sensor:</span>
+                <div className="p-2.5 bg-command-bg rounded-sm border border-command-border space-y-1">
+                  <span className="text-orange-300 font-bold block">• Thermal Sensor:</span>
                   <span className="text-gray-400">FLIR Lepton 3.5 Radiometric LWIR Core (160x120 resolution)</span>
                 </div>
-                <div className="p-2.5 bg-command-bg rounded-lg border border-command-border space-y-1">
-                  <span className="text-cyan-300 font-bold block">• CO2 Spectrometry:</span>
+                <div className="p-2.5 bg-command-bg rounded-sm border border-command-border space-y-1">
+                  <span className="text-orange-300 font-bold block">• CO2 Spectrometry:</span>
                   <span className="text-gray-400">Sensirion SCD41 Photoacoustic NDIR Sensor (±40ppm accuracy)</span>
                 </div>
-                <div className="p-2.5 bg-command-bg rounded-lg border border-command-border space-y-1">
-                  <span className="text-cyan-300 font-bold block">• Acoustic Array:</span>
+                <div className="p-2.5 bg-command-bg rounded-sm border border-command-border space-y-1">
+                  <span className="text-orange-300 font-bold block">• Acoustic Array:</span>
                   <span className="text-gray-400">ReSpeaker 4-Mic Circular Array with DSP beamforming</span>
                 </div>
-                <div className="p-2.5 bg-command-bg rounded-lg border border-command-border space-y-1">
-                  <span className="text-cyan-300 font-bold block">• Spatial LiDAR:</span>
+                <div className="p-2.5 bg-command-bg rounded-sm border border-command-border space-y-1">
+                  <span className="text-orange-300 font-bold block">• Spatial LiDAR:</span>
                   <span className="text-gray-400">RPLiDAR S2 360° 2D/3D Laser Scanner (30m range)</span>
                 </div>
-                <div className="p-2.5 bg-command-bg rounded-lg border border-command-border space-y-1">
-                  <span className="text-cyan-300 font-bold block">• Telemetry & Mesh:</span>
+                <div className="p-2.5 bg-command-bg rounded-sm border border-command-border space-y-1">
+                  <span className="text-orange-300 font-bold block">• Telemetry & Mesh:</span>
                   <span className="text-gray-400">SX1262 LoRa 915MHz Mesh Relay + 5G/LTE Sub-GHz Fallback</span>
                 </div>
               </div>
@@ -199,7 +199,7 @@ export const AboutProjectModal: React.FC<AboutProjectModalProps> = ({ onClose })
 
           {activeTab === 'LIMITATIONS' && (
             <div className="space-y-3">
-              <div className="bg-rose-950/30 border border-rose-800/60 p-3.5 rounded-xl space-y-1.5">
+              <div className="bg-rose-950/30 border border-rose-800/60 p-3.5 rounded-sm space-y-1.5">
                 <div className="flex items-center space-x-2 text-rose-400 font-bold">
                   <AlertTriangle className="w-4 h-4" />
                   <span>Prototype Scope & Scientific Integrity Disclaimer</span>
@@ -237,7 +237,7 @@ export const AboutProjectModal: React.FC<AboutProjectModalProps> = ({ onClose })
         <div className="pt-2 flex justify-end border-t border-command-border">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-command-surfaceLight hover:bg-command-border border border-command-border text-xs font-mono font-bold text-gray-200"
+            className="px-4 py-2 rounded-sm bg-command-surfaceLight hover:bg-command-border border border-command-border text-xs font-mono font-bold text-gray-200"
           >
             Close Documentation
           </button>

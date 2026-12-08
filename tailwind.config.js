@@ -1,4 +1,7 @@
 /** @type {import('tailwindcss').Config} */
+// RES-Q ROVER — "Golden Hour Rescue Operations Board" design tokens.
+// Panel colours are CSS variables (RGB triplets) so the whole board can
+// shift environment palette between earthquake and flood modes.
 export default {
   content: [
     "./index.html",
@@ -9,25 +12,29 @@ export default {
     extend: {
       colors: {
         command: {
-          bg: '#080c14',
-          surface: '#0d131f',
-          surfaceLight: '#141d2e',
-          border: '#1f2d45',
-          borderHighlight: '#2e4366',
+          bg: 'rgb(var(--ops-bg) / <alpha-value>)',
+          surface: 'rgb(var(--ops-surface) / <alpha-value>)',
+          surfaceLight: 'rgb(var(--ops-surface-light) / <alpha-value>)',
+          border: 'rgb(var(--ops-border) / <alpha-value>)',
+          borderHighlight: 'rgb(var(--ops-border-highlight) / <alpha-value>)',
+        },
+        paper: '#f0ead8',
+        rescue: {
+          orange: '#f06414',
+          yellow: '#f5b921',
+          red: '#d92d20',
         },
         telemetry: {
-          cyan: '#00f0ff',
-          teal: '#00e5a3',
-          green: '#10b981',
-          amber: '#f59e0b',
-          red: '#ef4444',
-          purple: '#a855f7',
-          blue: '#3b82f6',
+          teal: '#2a9d8f',
+          green: '#4c956c',
+          amber: '#f5b921',
+          red: '#d92d20',
         }
       },
       fontFamily: {
-        mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'monospace'],
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['"Barlow Condensed"', '"Arial Narrow"', 'sans-serif'],
+        sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', 'Consolas', 'monospace'],
       },
       animation: {
         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',

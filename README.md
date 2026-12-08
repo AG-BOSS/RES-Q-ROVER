@@ -126,8 +126,8 @@ When first-pass reconnaissance detects sufficiently strong evidence (probability
 ### Flood Mode
 - **Scenario**: Severe inundation and flash flooding with submerged infrastructure and stranded victims.
 - **Environmental Dynamics**:
-  - **Inaccessible Channels**: 6 deep-water flood channels (`A3`, `B3`, `C4`, `D4`, `E5`, `F5`) marked as impassable barriers (hazard score 90).
-  - **Passable Shallows**: Shallow water channels navigable with hazard-aware speed adjustments.
+  - **Inaccessible Channels**: 5 deep-water flood channels (`A3`, `B3`, `D4`, `E5`, `F5`) marked as impassable barriers (hazard score 88), with a shallow wading ford at `C4` as the safe crossing.
+  - **Passable Shallows**: Shallow water sectors, including the `C4` ford, are navigable; the rover routes sector-by-sector around deep water.
   - **Reconnaissance Goal**: Identify survivors stranded on elevated rooftops or dry zones (e.g., `B5`) while routing safely through navigable waterways.
 
 ---
@@ -178,8 +178,8 @@ RES-Q ROVER features repeatable, deterministic demonstration flows:
 7. **B2 Anomaly Handling**: Rover naturally advances to sector `B2`. Initial probability evaluates to **64%**. Deep Scan dwell detects dissipating heat without acoustic support; probability drops to **43%** (`UNRESOLVED ZONE`). Sector is tagged as an **`UNRESOLVED ZONE`** with alert and map badge.
 
 ### Flood Demonstration
-1. **Mode Switch**: Switching to **FLOOD** activates 6 deep-water barriers (`A3`, `B3`, `C4`, `D4`, `E5`, `F5`).
-2. **Adaptive Rerouting**: System circumvents flooded channels and targets rooftop survivor sector **`B5`**.
+1. **Mode Switch**: Switching to **FLOOD** activates 5 deep-water barriers (`A3`, `B3`, `D4`, `E5`, `F5`) with a shallow ford at `C4`.
+2. **Adaptive Rerouting**: System routes around flooded channels via the `C4` ford and targets rooftop survivor sector **`B5`**.
 3. **Deep Scan at B5**: Initial probability of 73% increases during dwell to **83%**, identifying a **`HIGH-CONFIDENCE SURVIVOR CANDIDATE`**.
 
 *(All values represent simulated scenario parameters for proof-of-concept demonstration).*

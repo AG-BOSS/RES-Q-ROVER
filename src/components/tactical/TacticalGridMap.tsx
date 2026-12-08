@@ -1,9 +1,13 @@
-// Tactical Disaster Map Canvas for RES-Q ROVER (Phase 1: Deterministic Coverage & Smooth Rover Motion)
+// Sector map for RES-Q ROVER — rescue cartography on map-paper.
+// Earthquake: cracked streets, building footprints, rubble fields.
+// Flood: water-depth bands, currents, submerged rooftops, shallow ford.
+// Cells are real buttons (keyboard-focusable); route, trail, beacons and
+// the rover are SVG/HTML overlays so text never truncates or overlaps.
 
-import React, { useRef, useEffect, useState, useCallback } from 'react';
+import React, { useState } from 'react';
 import { DisasterMode, Zone, RoverKinematics, RoverState } from '../../types/simulation';
 import { COL_LETTERS } from '../../simulation/disasterEnvironment';
-import { ZoomIn, ZoomOut, Compass, MapPin, Eye, ShieldAlert, CheckCircle2 } from 'lucide-react';
+import { ZoomIn, ZoomOut, MapPin } from 'lucide-react';
 
 interface TacticalGridMapProps {
   grid: Zone[][];
@@ -11,8 +15,125 @@ interface TacticalGridMapProps {
   roverKinematics: RoverKinematics;
   roverState: RoverState;
   targetZone?: Zone | null;
+  route?: Array<{ row: number; col: number }>;
   onSelectZone: (zone: Zone) => void;
   selectedZoneId?: string;
+}
+
+type CellKind =
+  | 'BLOCKED'
+  | 'CANDIDATE'
+  | 'UNRESOLVED'
+  | 'HIGH_PROB'
+  | 'MOD_EVIDENCE'
+  | 'CLEAR'
+  | 'TARGET'
+  | 'UNSEARCHED';
+
+function cellKind(zone: Zone, isTarget: boolean): CellKind {
+  if (!zone.isAccessible) return 'BLOCKED';
+  if (zone.searchStatus === 'HIGH_CONFIDENCE_SURVIVOR_CANDIDATE') return 'CANDIDATE';
+  if (zone.searchStatus === 'UNRESOLVED') return 'UNRESOLVED';
+  const prob =
+    zone.finalProbability ??
+    zone.deepScanResult?.deepScanProbability ??
+    zone.survivorAssessment?.survivorProbability ??
+    null;
+  if (zone.searchStatus !== 'UNSEARCHED' && prob !== null) {
+    if (prob >= 70) return 'HIGH_PROB';
+    if (prob >= 40) return 'MOD_EVIDENCE';
+    return 'CLEAR';
+  }
+  if (isTarget) return 'TARGET';
+  return 'UNSEARCHED';
+}
+
+const STAMP: Record<CellKind, { text: string; className: string }> = {
+  BLOCKED: { text: 'BLOCKED', className: 'bg-rescue-red text-white' },
+  CANDIDATE: { text: '✦ CANDIDATE', className: 'bg-rescue-orange text-black' },
+  UNRESOLVED: { text: '? UNRESOLVED', className: 'bg-rescue-yellow text-black' },
+  HIGH_PROB: { text: '★ HIGH PROB', className: 'bg-rescue-red text-white' },
+  MOD_EVIDENCE: { text: '◈ MOD EVIDENCE', className: 'bg-rescue-yellow/80 text-black' },
+  CLEAR: { text: '✓ CLEAR', className: 'bg-emerald-800/85 text-white' },
+  TARGET: { text: '◎ TARGET', className: 'bg-black text-rescue-yellow' },
+  UNSEARCHED: { text: 'UNSEARCHED', className: 'bg-black/45 text-paper' },
+};
+
+function terrainStyle(zone: Zone, mode: DisasterMode): React.CSSProperties {
+  const seedX = (zone.row * 37 + zone.col * 17) % 60;
+  const seedY = (zone.row * 23 + zone.col * 41) % 60;
+  if (mode === 'EARTHQUAKE') {
+    switch (zone.terrainType) {
+      case 'COLLAPSED_SLAB':
+        return {
+          backgroundColor: '#7d6c55',
+          backgroundImage:
+            'repeating-linear-gradient(-45deg, rgba(217,45,32,0.35) 0 8px, rgba(23,19,16,0.35) 8px 16px)',
+        };
+      case 'RUBBLE':
+        return {
+          backgroundColor: '#c4ae87',
+          backgroundImage: `radial-gradient(rgba(70,56,38,0.55) 2px, transparent 2.5px), radial-gradient(rgba(240,234,216,0.5) 1.5px, transparent 2px)`,
+          backgroundSize: '17px 15px, 23px 19px',
+          backgroundPosition: `${seedX}px ${seedY}px, ${seedY}px ${seedX}px`,
+        };
+      case 'CAVITY_VOID':
+        return {
+          backgroundColor: '#b3a07c',
+          backgroundImage:
+            'repeating-radial-gradient(circle at 50% 55%, transparent 0 9px, rgba(70,56,38,0.35) 9px 10px)',
+        };
+      default:
+        return {
+          backgroundColor: '#ded2b4',
+          backgroundImage:
+            'linear-gradient(rgba(70,56,38,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(70,56,38,0.14) 1px, transparent 1px)',
+          backgroundSize: '26px 26px',
+          backgroundPosition: `${seedX}px ${seedY}px`,
+        };
+    }
+  }
+  switch (zone.terrainType) {
+    case 'WATER_DEEP':
+      return {
+        backgroundColor: '#12536b',
+        backgroundImage:
+          'repeating-linear-gradient(115deg, rgba(240,234,216,0.20) 0 2px, transparent 2px 14px), repeating-linear-gradient(25deg, rgba(0,0,0,0.18) 0 3px, transparent 3px 18px)',
+        backgroundPosition: `${seedX}px ${seedY}px`,
+      };
+    case 'SUBMERGED_STRUCTURE':
+      return {
+        backgroundColor: '#9dbfb4',
+        backgroundImage:
+          'repeating-linear-gradient(100deg, rgba(18,83,107,0.22) 0 2px, transparent 2px 16px)',
+      };
+    case 'WATER_SHALLOW':
+      // The C4 ford gets a paler, calmer wading tone.
+      return {
+        backgroundColor: zone.hazardScore >= 40 ? '#a8c8bd' : '#bfd8cf',
+        backgroundImage:
+          'repeating-linear-gradient(100deg, rgba(18,83,107,0.16) 0 2px, transparent 2px 18px)',
+        backgroundPosition: `${seedX}px ${seedY}px`,
+      };
+    default:
+      return { backgroundColor: '#e0d7ba' };
+  }
+}
+
+function cellAriaLabel(zone: Zone, kind: CellKind): string {
+  const prob =
+    zone.finalProbability ??
+    zone.deepScanResult?.deepScanProbability ??
+    zone.survivorAssessment?.survivorProbability;
+  const parts = [`Sector ${zone.id}`];
+  if (kind === 'BLOCKED') parts.push('blocked, impassable');
+  else if (zone.searchStatus === 'UNSEARCHED') parts.push('not yet searched');
+  else parts.push(`searched, survivor probability ${prob ?? 0}%`);
+  if (kind === 'CANDIDATE') parts.push('high-confidence survivor candidate');
+  if (kind === 'UNRESOLVED') parts.push('unresolved zone');
+  if (kind === 'TARGET') parts.push('current rover target');
+  parts.push(`hazard score ${zone.hazardScore} of 100`);
+  return parts.join(', ');
 }
 
 export const TacticalGridMap: React.FC<TacticalGridMapProps> = ({
@@ -21,597 +142,385 @@ export const TacticalGridMap: React.FC<TacticalGridMapProps> = ({
   roverKinematics,
   roverState,
   targetZone,
+  route = [],
   onSelectZone,
   selectedZoneId,
 }) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const [showRadarBeam, setShowRadarBeam] = useState<boolean>(true);
-  const [hoveredZoneId, setHoveredZoneId] = useState<string | null>(null);
-  const [zoomLevel, setZoomLevel] = useState<number>(1.0);
+  const [showSweep, setShowSweep] = useState(true);
+  const [zoomLevel, setZoomLevel] = useState(1);
 
-  // Radar sweep angle state for smooth 60fps animation
-  const animFrameRef = useRef<number | null>(null);
-  const sweepAngleRef = useRef<number>(0);
+  const roverCellRow = Math.round(roverKinematics.y);
+  const roverCellCol = Math.round(roverKinematics.x);
+  const roverLeft = ((roverKinematics.x + 0.5) / 6) * 100;
+  const roverTop = ((roverKinematics.y + 0.5) / 6) * 100;
+  const headingDeg = (roverKinematics.headingRad * 180) / Math.PI;
 
-  const drawMap = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+  const toSvg = (x: number, y: number) => `${(x + 0.5) * 100},${(y + 0.5) * 100}`;
+  const trailPoints = roverKinematics.pathTrail.map(pt => toSvg(pt.x, pt.y)).join(' ');
+  const routePoints = [
+    toSvg(roverKinematics.x, roverKinematics.y),
+    ...route.map(cell => toSvg(cell.col, cell.row)),
+  ].join(' ');
 
-    const width = canvas.width;
-    const height = canvas.height;
-    ctx.clearRect(0, 0, width, height);
-
-    const padding = 34;
-    const bottomLegendClearance = 44;
-    const mapSize = Math.min(width - padding * 2, height - padding * 2 - bottomLegendClearance) * zoomLevel;
-    const originX = (width - mapSize) / 2;
-    const originY = Math.max(24, (height - bottomLegendClearance - mapSize) / 2);
-    const cellSize = mapSize / 6;
-
-    // Grid coordinates font
-    ctx.font = '600 11px JetBrains Mono, monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-
-    // Draw Column Headers (A - F)
-    for (let c = 0; c < 6; c++) {
-      const x = originX + c * cellSize + cellSize / 2;
-      ctx.fillStyle = '#64748b';
-      ctx.fillText(COL_LETTERS[c], x, originY - 14);
-    }
-
-    // Draw Row Headers (1 - 6)
-    for (let r = 0; r < 6; r++) {
-      const y = originY + r * cellSize + cellSize / 2;
-      ctx.fillStyle = '#64748b';
-      ctx.fillText((r + 1).toString(), originX - 16, y);
-    }
-
-    // Draw Grid Cells
-    for (let r = 0; r < 6; r++) {
-      for (let c = 0; c < 6; c++) {
-        const zone = grid[r]?.[c];
-        if (!zone) continue;
-
-        const cellX = originX + c * cellSize;
-        const cellY = originY + r * cellSize;
-        const isVisited = zone.searchStatus !== 'UNSEARCHED';
-        const isBlocked = !zone.isAccessible;
-
-        // Base cell background based on Disaster Mode & Terrain
-        let fillStyle = '#0b111c';
-
-        if (mode === 'EARTHQUAKE') {
-          if (zone.terrainType === 'COLLAPSED_SLAB') fillStyle = '#261b17';
-          else if (zone.terrainType === 'RUBBLE') fillStyle = '#1c1917';
-          else if (zone.terrainType === 'CAVITY_VOID') fillStyle = '#171424';
-          else fillStyle = '#0d131f';
-        } else {
-          // FLOOD MODE
-          if (zone.terrainType === 'WATER_DEEP') fillStyle = '#091c36';
-          else if (zone.terrainType === 'WATER_SHALLOW') fillStyle = '#0c243f';
-          else if (zone.terrainType === 'SUBMERGED_STRUCTURE') fillStyle = '#152538';
-          else fillStyle = '#0e1e2f';
-        }
-
-        // Phase 2D: Determine operational zone state and metrics
-        const finalProb = isVisited
-          ? (zone.finalProbability ?? zone.deepScanResult?.deepScanProbability ?? zone.survivorAssessment?.survivorProbability ?? null)
-          : null;
-
-        const isDeepScanCandidate =
-          zone.searchStatus === 'HIGH_CONFIDENCE_SURVIVOR_CANDIDATE' ||
-          zone.deepScanResult?.status === 'HIGH-CONFIDENCE SURVIVOR CANDIDATE';
-
-        const isUnresolved =
-          zone.searchStatus === 'UNRESOLVED' ||
-          zone.deepScanResult?.status === 'UNRESOLVED ZONE';
-
-        const isHighProb = !isDeepScanCandidate && !isUnresolved && finalProb !== null && finalProb >= 70;
-        const isModEvidence = !isDeepScanCandidate && !isUnresolved && finalProb !== null && finalProb >= 40 && finalProb < 70;
-        const isLowEvidence = !isDeepScanCandidate && !isUnresolved && finalProb !== null && finalProb < 40;
-
-        // Apply distinct Phase 2D Status Tinting
-        if (isBlocked) {
-          fillStyle = 'rgba(239, 68, 68, 0.18)';
-        } else if (isDeepScanCandidate) {
-          fillStyle = 'rgba(16, 185, 129, 0.22)';
-        } else if (isUnresolved) {
-          fillStyle = 'rgba(245, 158, 11, 0.20)';
-        } else if (isHighProb) {
-          fillStyle = 'rgba(244, 63, 94, 0.20)';
-        } else if (isModEvidence) {
-          fillStyle = 'rgba(234, 179, 8, 0.16)';
-        } else if (isLowEvidence) {
-          fillStyle = mode === 'EARTHQUAKE' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(56, 189, 248, 0.12)';
-        } else if (zone.hazardScore >= 70) {
-          fillStyle = 'rgba(239, 68, 68, 0.14)';
-        }
-
-        ctx.fillStyle = fillStyle;
-        ctx.fillRect(cellX, cellY, cellSize, cellSize);
-
-        // Blocked / Impassable Diagonal Stripe Hatch
-        if (isBlocked) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(cellX, cellY, cellSize, cellSize);
-          ctx.clip();
-          ctx.strokeStyle = 'rgba(239, 68, 68, 0.25)';
-          ctx.lineWidth = 2;
-          for (let i = -cellSize; i < cellSize * 2; i += 12) {
-            ctx.beginPath();
-            ctx.moveTo(cellX + i, cellY);
-            ctx.lineTo(cellX + i + cellSize, cellY + cellSize);
-            ctx.stroke();
-          }
-          ctx.restore();
-        }
-
-        // Draw Cell Border & Target Highlight
-        const isHovered = hoveredZoneId === zone.id;
-        const isSelected = selectedZoneId === zone.id;
-        const isTarget = Boolean(targetZone && targetZone.id === zone.id);
-
-        if (isSelected) {
-          ctx.strokeStyle = '#00f0ff';
-          ctx.lineWidth = 2.5;
-        } else if (isTarget) {
-          ctx.strokeStyle = '#f59e0b';
-          ctx.lineWidth = 2.0;
-        } else if (isDeepScanCandidate) {
-          ctx.strokeStyle = '#10b981';
-          ctx.lineWidth = 1.8;
-        } else if (isUnresolved) {
-          ctx.strokeStyle = '#f59e0b';
-          ctx.lineWidth = 1.6;
-        } else if (isHighProb) {
-          ctx.strokeStyle = 'rgba(244, 63, 94, 0.8)';
-          ctx.lineWidth = 1.5;
-        } else if (isHovered) {
-          ctx.strokeStyle = '#38bdf8';
-          ctx.lineWidth = 1.5;
-        } else if (isVisited) {
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-          ctx.lineWidth = 1.2;
-        } else if (zone.hazardScore >= 70) {
-          ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
-          ctx.lineWidth = 1.2;
-        } else {
-          ctx.strokeStyle = '#1e293b';
-          ctx.lineWidth = 1;
-        }
-        ctx.strokeRect(cellX, cellY, cellSize, cellSize);
-
-        // Subtle Target Corner Reticle Brackets
-        if (isTarget && !isBlocked) {
-          ctx.strokeStyle = '#f59e0b';
-          ctx.lineWidth = 2;
-          const tickLen = Math.min(8, cellSize * 0.2);
-          // Top-Left
-          ctx.beginPath();
-          ctx.moveTo(cellX + 2, cellY + 2 + tickLen);
-          ctx.lineTo(cellX + 2, cellY + 2);
-          ctx.lineTo(cellX + 2 + tickLen, cellY + 2);
-          // Top-Right
-          ctx.moveTo(cellX + cellSize - 2 - tickLen, cellY + 2);
-          ctx.lineTo(cellX + cellSize - 2, cellY + 2);
-          ctx.lineTo(cellX + cellSize - 2, cellY + 2 + tickLen);
-          // Bottom-Left
-          ctx.moveTo(cellX + 2, cellY + cellSize - 2 - tickLen);
-          ctx.lineTo(cellX + 2, cellY + cellSize - 2);
-          ctx.lineTo(cellX + 2 + tickLen, cellY + cellSize - 2);
-          // Bottom-Right
-          ctx.moveTo(cellX + cellSize - 2 - tickLen, cellY + cellSize - 2);
-          ctx.lineTo(cellX + cellSize - 2, cellY + cellSize - 2);
-          ctx.lineTo(cellX + cellSize - 2, cellY + cellSize - 2 - tickLen);
-          ctx.stroke();
-        }
-
-        // Draw terrain texture indicators
-        if (mode === 'EARTHQUAKE' && zone.terrainType === 'RUBBLE') {
-          ctx.fillStyle = '#475569';
-          ctx.fillRect(cellX + cellSize * 0.25, cellY + cellSize * 0.35, 4, 3);
-          ctx.fillRect(cellX + cellSize * 0.65, cellY + cellSize * 0.65, 5, 4);
-          ctx.fillRect(cellX + cellSize * 0.75, cellY + cellSize * 0.25, 3, 3);
-        } else if (mode === 'FLOOD' && zone.terrainType === 'WATER_DEEP') {
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.moveTo(cellX + cellSize * 0.2, cellY + cellSize * 0.55);
-          ctx.quadraticCurveTo(cellX + cellSize * 0.4, cellY + cellSize * 0.45, cellX + cellSize * 0.6, cellY + cellSize * 0.55);
-          ctx.stroke();
-        }
-
-        // Dynamic proportional text layout based on cellSize to guarantee zero overlap
-        const topY = cellY + Math.max(9, Math.round(cellSize * 0.17));
-        const centerY = cellY + Math.round(cellSize * 0.5);
-        const bottomY = cellY + cellSize - Math.max(6, Math.round(cellSize * 0.12));
-
-        const topFontSize = Math.max(8.5, Math.min(10.5, Math.round(cellSize * 0.15)));
-        const centerFontSize = Math.max(8, Math.min(10, Math.round(cellSize * 0.145)));
-        const bottomFontSize = Math.max(7, Math.min(8.5, Math.round(cellSize * 0.12)));
-
-        // Top Row: Zone Label (Left) & Final Survivor Probability (Right, Assessed Only!)
-        ctx.fillStyle = isVisited ? '#cbd5e1' : '#64748b';
-        ctx.font = `600 ${topFontSize}px JetBrains Mono, monospace`;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(zone.id, cellX + Math.max(5, cellSize * 0.08), topY);
-
-        if (isVisited && finalProb !== null && !isBlocked) {
-          ctx.fillStyle = finalProb >= 70 ? '#f43f5e' : finalProb >= 40 ? '#f59e0b' : '#38bdf8';
-          ctx.font = `700 ${topFontSize}px JetBrains Mono, monospace`;
-          ctx.textAlign = 'right';
-          ctx.fillText(`${finalProb}%`, cellX + cellSize - Math.max(5, cellSize * 0.08), topY);
-        }
-
-        // Center: Primary Operational Status Badge (Clean & Non-overlapping)
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-
-        if (isBlocked) {
-          ctx.fillStyle = '#ef4444';
-          ctx.font = `700 ${centerFontSize}px JetBrains Mono, monospace`;
-          ctx.fillText('BLOCKED', cellX + cellSize / 2, centerY);
-        } else if (isTarget) {
-          ctx.fillStyle = '#f59e0b';
-          ctx.font = `700 ${centerFontSize}px JetBrains Mono, monospace`;
-          ctx.fillText('🎯 TARGET', cellX + cellSize / 2, centerY);
-        } else if (!isVisited) {
-          if (zone.hazardScore >= 70) {
-            ctx.fillStyle = '#ef4444';
-            ctx.font = `700 ${centerFontSize * 0.95}px JetBrains Mono, monospace`;
-            ctx.fillText('⚠ HAZARD', cellX + cellSize / 2, centerY);
-          } else {
-            ctx.fillStyle = '#475569';
-            ctx.font = `600 ${centerFontSize * 0.9}px JetBrains Mono, monospace`;
-            ctx.fillText('UNSEARCHED', cellX + cellSize / 2, centerY);
-          }
-        } else {
-          // Visited sector states
-          if (isDeepScanCandidate) {
-            ctx.fillStyle = '#10b981';
-            ctx.font = `700 ${centerFontSize}px JetBrains Mono, monospace`;
-            ctx.fillText('✦ CANDIDATE', cellX + cellSize / 2, centerY);
-          } else if (isUnresolved) {
-            ctx.fillStyle = '#f59e0b';
-            ctx.font = `700 ${centerFontSize}px JetBrains Mono, monospace`;
-            ctx.fillText('? UNRESOLVED', cellX + cellSize / 2, centerY);
-          } else if (isHighProb) {
-            ctx.fillStyle = '#f43f5e';
-            ctx.font = `700 ${centerFontSize}px JetBrains Mono, monospace`;
-            ctx.fillText('★ HIGH PROB', cellX + cellSize / 2, centerY);
-          } else if (isModEvidence) {
-            ctx.fillStyle = '#f59e0b';
-            ctx.font = `700 ${centerFontSize * 0.95}px JetBrains Mono, monospace`;
-            ctx.fillText('◈ MOD EVIDENCE', cellX + cellSize / 2, centerY);
-          } else {
-            ctx.fillStyle = '#38bdf8';
-            ctx.font = `700 ${centerFontSize * 0.9}px JetBrains Mono, monospace`;
-            ctx.fillText('✓ LOW EVIDENCE', cellX + cellSize / 2, centerY);
-          }
-        }
-
-        // Bottom Row: Independent Hazard Severity Warning (Separate from survivor probability)
-        if (!isBlocked) {
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          if (zone.hazardScore >= 70) {
-            ctx.fillStyle = '#ef4444';
-            ctx.font = `700 ${bottomFontSize}px JetBrains Mono, monospace`;
-            ctx.fillText('⚠ HIGH HAZARD', cellX + cellSize / 2, bottomY);
-          } else if (zone.hazardScore >= 40) {
-            ctx.fillStyle = '#f59e0b';
-            ctx.font = `600 ${bottomFontSize}px JetBrains Mono, monospace`;
-            ctx.fillText('⚠ MOD HAZARD', cellX + cellSize / 2, bottomY);
-          }
-        }
-      }
-    }
-
-    // Draw Breadcrumb Path Trail
-    if (roverKinematics.pathTrail.length > 1) {
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.5)';
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-
-      roverKinematics.pathTrail.forEach((pt, idx) => {
-        const px = originX + pt.x * cellSize + cellSize / 2;
-        const py = originY + pt.y * cellSize + cellSize / 2;
-        if (idx === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      });
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // Draw Rover Position & Sprite
-    const roverScreenX = originX + roverKinematics.x * cellSize + cellSize / 2;
-    const roverScreenY = originY + roverKinematics.y * cellSize + cellSize / 2;
-
-    ctx.save();
-    ctx.translate(roverScreenX, roverScreenY);
-
-    // Dynamic Sensor Radar Sweep Cone & Deep Scan Wave
-    if (showRadarBeam && (roverState === 'SEARCHING' || roverState === 'IDLE' || roverState === 'PAUSED' || roverState === 'DEEP_SCAN')) {
-      sweepAngleRef.current += roverState === 'DEEP_SCAN' ? 0.08 : 0.04;
-      const beamAngle = sweepAngleRef.current;
-      const beamSpread = roverState === 'DEEP_SCAN' ? 0.9 : 0.55; // Radians
-      const beamLength = cellSize * (roverState === 'DEEP_SCAN' ? 1.4 : 1.3);
-
-      const gradient = ctx.createRadialGradient(0, 0, 4, 0, 0, beamLength);
-      if (roverState === 'DEEP_SCAN') {
-        gradient.addColorStop(0, 'rgba(245, 158, 11, 0.6)');
-        gradient.addColorStop(0.6, 'rgba(0, 240, 255, 0.25)');
-        gradient.addColorStop(1, 'rgba(245, 158, 11, 0)');
-      } else {
-        gradient.addColorStop(0, 'rgba(0, 240, 255, 0.45)');
-        gradient.addColorStop(0.7, 'rgba(0, 240, 255, 0.15)');
-        gradient.addColorStop(1, 'rgba(0, 240, 255, 0)');
-      }
-
-      ctx.fillStyle = gradient;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.arc(0, 0, beamLength, beamAngle - beamSpread, beamAngle + beamSpread);
-      ctx.closePath();
-      ctx.fill();
-
-      // Concentric dwell pulse during DEEP_SCAN
-      if (roverState === 'DEEP_SCAN') {
-        const pulseR = (sweepAngleRef.current * 20) % (cellSize * 0.85);
-        ctx.strokeStyle = 'rgba(245, 158, 11, 0.7)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(0, 0, pulseR, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-    }
-
-    // Orient Rover to its Heading
-    ctx.rotate(roverKinematics.headingRad);
-
-    // 1. Rover Tracks / Wheels
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(-17, -14, 34, 6); // Left track
-    ctx.fillRect(-17, 8, 34, 6);   // Right track
-
-    // Track Treads
-    ctx.fillStyle = '#475569';
-    for (let t = -15; t <= 13; t += 5) {
-      ctx.fillRect(t, -14, 2, 6);
-      ctx.fillRect(t, 8, 2, 6);
-    }
-
-    // 2. Chassis Body
-    ctx.fillStyle = '#0f172a';
-    ctx.strokeStyle = '#00f0ff';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.roundRect(-15, -9, 30, 18, 4);
-    ctx.fill();
-    ctx.stroke();
-
-    // 3. Sensor Turret & LiDAR Dome
-    ctx.fillStyle = '#0284c7';
-    ctx.beginPath();
-    ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Front Optical / Thermal Lens
-    ctx.fillStyle = '#00f0ff';
-    ctx.beginPath();
-    ctx.arc(11, 0, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Blinking telemetry antenna LED
-    const blinkOn = Math.floor(Date.now() / 400) % 2 === 0;
-    ctx.fillStyle = roverState === 'SEARCHING' ? (blinkOn ? '#10b981' : '#047857') : '#94a3b8';
-    ctx.beginPath();
-    ctx.arc(-9, 0, 2, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-
-    // Request next animation frame
-    animFrameRef.current = requestAnimationFrame(drawMap);
-  }, [
-    grid,
-    mode,
-    roverKinematics,
-    roverState,
-    targetZone,
-    showRadarBeam,
-    hoveredZoneId,
-    selectedZoneId,
-    zoomLevel,
-  ]);
-
-  useEffect(() => {
-    animFrameRef.current = requestAnimationFrame(drawMap);
-    return () => {
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-    };
-  }, [drawMap]);
-
-  // Handle Canvas Click to select/inspect zone
-  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const clickX = e.clientX - rect.left;
-    const clickY = e.clientY - rect.top;
-
-    const padding = 34;
-    const bottomLegendClearance = 44;
-    const mapSize = Math.min(canvas.width - padding * 2, canvas.height - padding * 2 - bottomLegendClearance) * zoomLevel;
-    const originX = (canvas.width - mapSize) / 2;
-    const originY = Math.max(24, (canvas.height - bottomLegendClearance - mapSize) / 2);
-    const cellSize = mapSize / 6;
-
-    const col = Math.floor((clickX - originX) / cellSize);
-    const row = Math.floor((clickY - originY) / cellSize);
-
-    if (col >= 0 && col < 6 && row >= 0 && row < 6) {
-      const clickedZone = grid[row]?.[col];
-      if (clickedZone) {
-        onSelectZone(clickedZone);
-      }
-    }
-  };
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const moveX = e.clientX - rect.left;
-    const moveY = e.clientY - rect.top;
-
-    const padding = 34;
-    const bottomLegendClearance = 44;
-    const mapSize = Math.min(canvas.width - padding * 2, canvas.height - padding * 2 - bottomLegendClearance) * zoomLevel;
-    const originX = (canvas.width - mapSize) / 2;
-    const originY = Math.max(24, (canvas.height - bottomLegendClearance - mapSize) / 2);
-    const cellSize = mapSize / 6;
-
-    const col = Math.floor((moveX - originX) / cellSize);
-    const row = Math.floor((moveY - originY) / cellSize);
-
-    if (col >= 0 && col < 6 && row >= 0 && row < 6) {
-      setHoveredZoneId(grid[row]?.[col]?.id || null);
-    } else {
-      setHoveredZoneId(null);
-    }
-  };
-
-  // Adjust canvas pixel density on mount and resize
-  useEffect(() => {
-    const handleResize = () => {
-      if (containerRef.current && canvasRef.current) {
-        const container = containerRef.current;
-        const canvas = canvasRef.current;
-        const rect = container.getBoundingClientRect();
-        canvas.width = rect.width;
-        canvas.height = rect.height;
-      }
-    };
-
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  const candidates = grid.flat().filter(z => cellKind(z, false) === 'CANDIDATE');
 
   return (
-    <div className="bg-command-surface rounded-xl border border-command-border p-3.5 shadow-xl flex flex-col flex-1 h-full min-h-[520px]">
-      {/* Map Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-command-border pb-2.5 mb-2">
-        <div className="flex items-center space-x-2">
-          <MapPin className="w-4 h-4 text-telemetry-cyan" />
-          <h2 className="text-xs font-bold text-gray-200 uppercase tracking-wider font-mono">
-            Tactical Disaster Search Grid [6x6 Sectors]
+    <section aria-label="Sector map" className="ops-panel flex h-full flex-col">
+      {/* Map header strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-command-border px-3.5 py-2.5">
+        <div className="flex items-center gap-2">
+          <MapPin className="h-5 w-5 text-rescue-orange" aria-hidden="true" />
+          <h2 className="text-xl font-bold uppercase leading-none text-paper">
+            Sector map
+            <span className="ml-2 text-base font-semibold text-gray-300">
+              {mode === 'EARTHQUAKE' ? 'Earthquake rubble field' : 'Flood waterline'}
+            </span>
           </h2>
         </div>
-
-        {/* Action Controls */}
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-2">
           <button
-            onClick={() => setShowRadarBeam(!showRadarBeam)}
-            className={`px-2.5 py-1 rounded text-[11px] font-mono border transition-all ${
-              showRadarBeam
-                ? 'bg-cyan-950 text-cyan-300 border-cyan-700'
-                : 'bg-command-surfaceLight text-gray-400 border-command-border'
+            onClick={() => setShowSweep(v => !v)}
+            aria-pressed={showSweep}
+            className={`border px-2.5 py-1 font-display text-base font-semibold uppercase tracking-wider transition-colors ${
+              showSweep
+                ? 'border-rescue-orange bg-rescue-orange text-black'
+                : 'border-command-border bg-command-surfaceLight text-gray-300 hover:text-paper'
             }`}
-            title="Toggle Sensor Radar Cone"
           >
-            RADAR: {showRadarBeam ? 'ON' : 'OFF'}
+            Sensor sweep {showSweep ? 'on' : 'off'}
           </button>
-
-          <div className="flex items-center space-x-1 bg-command-bg rounded-lg border border-command-border p-0.5">
+          <div className="flex items-center gap-1 border border-command-border bg-command-bg p-0.5">
             <button
-              onClick={() => setZoomLevel(prev => Math.max(0.8, prev - 0.1))}
-              className="p-1 hover:bg-command-surfaceLight rounded text-gray-400 hover:text-white"
-              title="Zoom Out"
+              onClick={() => setZoomLevel(z => Math.max(1, Math.round((z - 0.1) * 10) / 10))}
+              aria-label="Zoom map out"
+              className="p-1 text-gray-300 transition-colors hover:text-paper"
             >
-              <ZoomOut className="w-3.5 h-3.5" />
+              <ZoomOut className="h-4 w-4" />
             </button>
-            <span className="text-[10px] font-mono text-gray-400 px-1">
+            <span className="px-1 font-mono text-[13px] text-gray-300">
               {Math.round(zoomLevel * 100)}%
             </span>
             <button
-              onClick={() => setZoomLevel(prev => Math.min(1.4, prev + 0.1))}
-              className="p-1 hover:bg-command-surfaceLight rounded text-gray-400 hover:text-white"
-              title="Zoom In"
+              onClick={() => setZoomLevel(z => Math.min(1.4, Math.round((z + 0.1) * 10) / 10))}
+              aria-label="Zoom map in"
+              className="p-1 text-gray-300 transition-colors hover:text-paper"
             >
-              <ZoomIn className="w-3.5 h-3.5" />
+              <ZoomIn className="h-4 w-4" />
             </button>
           </div>
         </div>
       </div>
 
-      {/* Canvas Viewport */}
-      <div
-        ref={containerRef}
-        className="flex-1 w-full relative min-h-[460px] bg-command-bg/90 rounded-lg overflow-hidden border border-command-border/60 flex items-center justify-center cursor-crosshair"
-      >
-        <canvas
-          ref={canvasRef}
-          onClick={handleCanvasClick}
-          onMouseMove={handleMouseMove}
-          onMouseLeave={() => setHoveredZoneId(null)}
-          className="w-full h-full block"
-        />
+      {/* Map-paper sheet with coordinate rulers */}
+      <div className="map-paper flex flex-1 items-center px-3 pb-2 pt-2 text-[#241d13]">
+        <div className="mx-auto w-[min(100%,80vh)]">
+          {/* Column ruler */}
+          <div className="grid" style={{ gridTemplateColumns: '26px repeat(6, 1fr)' }} aria-hidden="true">
+            <span />
+            {COL_LETTERS.map(letter => (
+              <span
+                key={letter}
+                className="pb-1 text-center font-display text-lg font-bold leading-none"
+              >
+                {letter}
+              </span>
+            ))}
+          </div>
 
-        {/* Phase 2D: Tactical Command Map Legend */}
-        <div className="absolute bottom-2 left-2 right-2 bg-command-surface/95 backdrop-blur-md border border-command-border/90 px-3 py-1.5 rounded-lg text-[9.5px] font-mono text-gray-300 flex flex-wrap items-center justify-between gap-y-1 shadow-2xl pointer-events-none">
-          {/* Status Group */}
-          <div className="flex items-center space-x-2">
-            <span className="text-gray-500 font-bold uppercase tracking-wider text-[8.5px]">STATUS:</span>
-            <div className="flex items-center space-x-1">
-              <span className="w-2 h-2 rounded-sm bg-cyan-500/30 border border-cyan-400" />
-              <span>Searched</span>
+          <div className="grid" style={{ gridTemplateColumns: '26px 1fr' }}>
+            {/* Row ruler */}
+            <div className="grid grid-rows-6" aria-hidden="true">
+              {[1, 2, 3, 4, 5, 6].map(n => (
+                <span
+                  key={n}
+                  className="flex items-center justify-center font-display text-lg font-bold leading-none"
+                >
+                  {n}
+                </span>
+              ))}
             </div>
-            <div className="flex items-center space-x-1">
-              <span className="w-2 h-2 rounded-sm bg-slate-800 border border-slate-700" />
-              <span>Unsearched</span>
-            </div>
-            <div className="flex items-center space-x-1">
-              <span className="w-2 h-2 rounded-sm bg-amber-500/30 border border-amber-400" />
-              <span>Target</span>
-            </div>
-            <div className="flex items-center space-x-1">
-              <span className="w-2 h-2 rounded-sm bg-red-900/60 border border-red-500" />
-              <span>Blocked</span>
+
+            {/* The 6x6 sector sheet */}
+            <div className="relative aspect-square overflow-hidden border-2 border-[#241d13]">
+              <div
+                className="absolute inset-0 transition-transform duration-300"
+                style={{ transform: `scale(${zoomLevel})` }}
+              >
+                <div className="grid h-full grid-cols-6 grid-rows-6">
+                  {grid.flat().map(zone => {
+                    const isTarget = Boolean(targetZone && targetZone.id === zone.id);
+                    const kind = cellKind(zone, isTarget);
+                    const isSelected = selectedZoneId === zone.id;
+                    const isRoverCell = zone.row === roverCellRow && zone.col === roverCellCol;
+                    const prob =
+                      zone.searchStatus !== 'UNSEARCHED'
+                        ? (zone.finalProbability ??
+                          zone.deepScanResult?.deepScanProbability ??
+                          zone.survivorAssessment?.survivorProbability ??
+                          null)
+                        : null;
+                    const stamp = STAMP[kind];
+                    return (
+                      <button
+                        key={zone.id}
+                        type="button"
+                        onClick={() => onSelectZone(zone)}
+                        aria-label={cellAriaLabel(zone, kind)}
+                        aria-pressed={isSelected}
+                        className="group relative flex flex-col items-center justify-between overflow-hidden border border-[#241d13]/55 p-1 text-left focus-visible:z-30"
+                        style={{
+                          ...terrainStyle(zone, mode),
+                          boxShadow: isSelected
+                            ? 'inset 0 0 0 3px #171310, inset 0 0 0 5px #f5b921'
+                            : isTarget
+                              ? 'inset 0 0 0 3px #f06414'
+                              : kind === 'CANDIDATE'
+                                ? 'inset 0 0 0 3px #f06414'
+                                : undefined,
+                        }}
+                      >
+                        {/* Building footprint / rooftop outline */}
+                        {((mode === 'EARTHQUAKE' && zone.terrainType !== 'COLLAPSED_SLAB') ||
+                          (mode === 'FLOOD' && zone.terrainType === 'SUBMERGED_STRUCTURE')) && (
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute border-2 border-[#241d13]/35"
+                            style={{
+                              left: `${18 + ((zone.row * 13 + zone.col * 7) % 22)}%`,
+                              top: `${22 + ((zone.row * 7 + zone.col * 11) % 20)}%`,
+                              width: '42%',
+                              height: '34%',
+                              transform: `rotate(${((zone.row + zone.col) % 3) * 4 - 4}deg)`,
+                            }}
+                          />
+                        )}
+
+                        <span className="relative z-10 flex w-full items-start justify-between leading-none">
+                          <span className="bg-[#f0ead8]/85 px-1 font-mono text-[12px] font-semibold text-[#241d13]">
+                            {zone.id}
+                          </span>
+                          {prob !== null && kind !== 'BLOCKED' && (
+                            <span
+                              className={`px-1 font-mono text-[12px] font-bold ${
+                                prob >= 70
+                                  ? 'bg-rescue-red text-white'
+                                  : prob >= 40
+                                    ? 'bg-rescue-yellow text-black'
+                                    : 'bg-[#241d13]/75 text-paper'
+                              }`}
+                            >
+                              {prob}%
+                            </span>
+                          )}
+                        </span>
+
+                        <span
+                          aria-hidden="true"
+                          className={`relative z-10 px-1 py-0.5 text-center font-display text-[13px] font-bold uppercase leading-none tracking-wide sm:text-[15px] ${stamp.className} ${
+                            isRoverCell ? 'opacity-0' : ''
+                          }`}
+                        >
+                          {stamp.text}
+                        </span>
+
+                        <span className="relative z-10 flex h-4 items-end leading-none">
+                          {zone.isAccessible && zone.hazardScore >= 70 && (
+                            <span className="bg-rescue-red px-1 font-display text-[12px] font-bold uppercase text-white">
+                              ⚠ Hazard
+                            </span>
+                          )}
+                          {zone.isAccessible && zone.hazardScore >= 40 && zone.hazardScore < 70 && (
+                            <span className="bg-rescue-yellow px-1 font-display text-[12px] font-bold uppercase text-black">
+                              ⚠ Caution
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Cartography + route overlay */}
+                <svg
+                  className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+                  viewBox="0 0 600 600"
+                  aria-hidden="true"
+                >
+                  {mode === 'EARTHQUAKE' ? (
+                    <g stroke="rgba(36,29,19,0.4)" strokeWidth="2" fill="none">
+                      <polyline points="0,150 120,185 210,160 330,230 470,210 600,260" />
+                      <polyline points="90,600 150,470 130,350 220,250" />
+                      <polyline points="600,90 480,140 430,90 340,130" />
+                    </g>
+                  ) : (
+                    <g stroke="rgba(18,83,107,0.45)" strokeWidth="2" fill="none">
+                      <path d="M0,120 C150,80 260,170 420,130 S560,90 600,120" />
+                      <path d="M0,330 C140,290 300,380 450,330 S570,300 600,330" />
+                      <path d="M0,520 C160,480 320,560 480,515 S570,495 600,520" />
+                    </g>
+                  )}
+
+                  {/* Track trail */}
+                  {roverKinematics.pathTrail.length > 1 && (
+                    <polyline
+                      points={trailPoints}
+                      fill="none"
+                      stroke="rgba(23,19,16,0.65)"
+                      strokeWidth="7"
+                      strokeDasharray="3 9"
+                      strokeLinecap="round"
+                    />
+                  )}
+
+                  {/* Planned route to target */}
+                  {route.length > 0 && (
+                    <polyline
+                      points={routePoints}
+                      fill="none"
+                      stroke="#f06414"
+                      strokeWidth="4"
+                      strokeDasharray="12 9"
+                      strokeLinecap="round"
+                    >
+                      <animate
+                        attributeName="stroke-dashoffset"
+                        from="42"
+                        to="0"
+                        dur="1.2s"
+                        repeatCount="indefinite"
+                      />
+                    </polyline>
+                  )}
+
+                  {/* Survivor candidate beacons */}
+                  {candidates.map(zone => (
+                    <g key={zone.id}>
+                      <circle
+                        cx={(zone.col + 0.5) * 100}
+                        cy={(zone.row + 0.5) * 100}
+                        r="16"
+                        fill="none"
+                        stroke="#f06414"
+                        strokeWidth="4"
+                      >
+                        <animate attributeName="r" values="12;30" dur="1.6s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values="0.95;0" dur="1.6s" repeatCount="indefinite" />
+                      </circle>
+                      <path
+                        d={`M ${(zone.col + 0.5) * 100 - 11} ${(zone.row + 0.5) * 100} h22 M ${(zone.col + 0.5) * 100} ${(zone.row + 0.5) * 100 - 11} v22`}
+                        stroke="#d92d20"
+                        strokeWidth="5"
+                        strokeLinecap="round"
+                      />
+                    </g>
+                  ))}
+
+                  {/* Deep Scan dwell rings */}
+                  {roverState === 'DEEP_SCAN' &&
+                    [0, 1, 2].map(i => (
+                      <circle
+                        key={i}
+                        cx={(roverKinematics.x + 0.5) * 100}
+                        cy={(roverKinematics.y + 0.5) * 100}
+                        r="14"
+                        fill="none"
+                        stroke="#f06414"
+                        strokeWidth="4"
+                      >
+                        <animate
+                          attributeName="r"
+                          values="12;58"
+                          dur="1.8s"
+                          begin={`${i * 0.6}s`}
+                          repeatCount="indefinite"
+                        />
+                        <animate
+                          attributeName="opacity"
+                          values="0.9;0"
+                          dur="1.8s"
+                          begin={`${i * 0.6}s`}
+                          repeatCount="indefinite"
+                        />
+                      </circle>
+                    ))}
+                </svg>
+
+                {/* Sensor sweep cone */}
+                {showSweep && (roverState === 'SEARCHING' || roverState === 'DEEP_SCAN') && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute z-10 aspect-square w-[30%] -translate-x-1/2 -translate-y-1/2 animate-[spin_3.2s_linear_infinite] rounded-full"
+                    style={{
+                      left: `${roverLeft}%`,
+                      top: `${roverTop}%`,
+                      background:
+                        'conic-gradient(from 0deg, rgba(240,100,20,0.42), rgba(240,100,20,0.08) 55deg, transparent 80deg)',
+                    }}
+                  />
+                )}
+
+                {/* Rover marker */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute z-20 w-[11%] min-w-[36px] -translate-x-1/2 -translate-y-1/2"
+                  style={{ left: `${roverLeft}%`, top: `${roverTop}%` }}
+                >
+                  <svg
+                    viewBox="0 0 48 40"
+                    className="w-full drop-shadow-[0_2px_2px_rgba(23,19,16,0.55)]"
+                    style={{ transform: `rotate(${headingDeg}deg)` }}
+                  >
+                    <rect x="4" y="3" width="40" height="8" fill="#241d13" />
+                    <rect x="4" y="29" width="40" height="8" fill="#241d13" />
+                    {[9, 17, 25, 33].map(x => (
+                      <g key={x} fill="#f0ead8">
+                        <rect x={x} y="4.5" width="3" height="5" />
+                        <rect x={x} y="30.5" width="3" height="5" />
+                      </g>
+                    ))}
+                    <rect x="10" y="11" width="28" height="18" fill="#f06414" stroke="#241d13" strokeWidth="2" />
+                    <circle cx="24" cy="20" r="6" fill="#241d13" />
+                    <circle cx="24" cy="20" r="2.6" fill="#f0ead8" />
+                    <rect x="38" y="17.5" width="7" height="5" fill="#241d13" />
+                    <circle cx="43" cy="20" r="1.8" fill="#f5b921" />
+                  </svg>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Probability Level */}
-          <div className="flex items-center space-x-2 border-l border-command-border/80 pl-2">
-            <span className="text-gray-500 font-bold uppercase tracking-wider text-[8.5px]">PROBABILITY:</span>
-            <span className="text-rose-400 font-bold">High (≥70%)</span>
-            <span className="text-amber-400 font-bold">Mod (40–69%)</span>
-            <span className="text-cyan-400 font-bold">Low (0–39%)</span>
-          </div>
-
-          {/* Deep Scan / Unresolved */}
-          <div className="flex items-center space-x-2 border-l border-command-border/80 pl-2">
-            <span className="text-gray-500 font-bold uppercase tracking-wider text-[8.5px]">CANDIDATE STATE:</span>
-            <span className="text-emerald-400 font-bold">✦ Candidate</span>
-            <span className="text-amber-400 font-bold">? Unresolved</span>
-          </div>
-
-          {/* Hazard Level */}
-          <div className="flex items-center space-x-2 border-l border-command-border/80 pl-2">
-            <span className="text-gray-500 font-bold uppercase tracking-wider text-[8.5px]">HAZARD:</span>
-            <span className="text-red-400 font-bold">⚠ High (≥70)</span>
-            <span className="text-amber-400 font-bold">⚠ Mod (40–69)</span>
+          {/* Scale bar + north + ford note */}
+          <div className="flex items-center justify-between pt-1.5 font-mono text-[12px] font-medium">
+            <span aria-hidden="true" className="flex items-center gap-1.5">
+              <span className="inline-block h-2 w-10 border border-[#241d13] bg-[#241d13]" />
+              <span className="inline-block h-2 w-10 border border-[#241d13]" />
+              10 m
+            </span>
+            <span>
+              {mode === 'FLOOD'
+                ? 'Deep water impassable · C4 = shallow ford'
+                : 'Collapsed slabs impassable · rubble passable'}
+            </span>
+            <span aria-hidden="true" className="font-display text-base font-bold">
+              N ↑
+            </span>
           </div>
         </div>
       </div>
-    </div>
+
+      {/* Legend — text + pattern, never colour alone */}
+      <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-command-border px-3.5 py-2 text-[13px] text-gray-200">
+        <span><span aria-hidden="true" className="mr-1 inline-block h-3 w-3 bg-emerald-800 align-[-2px]" />✓ Searched clear</span>
+        <span><span aria-hidden="true" className="mr-1 inline-block h-3 w-3 bg-black/50 align-[-2px]" />Unsearched</span>
+        <span><span aria-hidden="true" className="mr-1 inline-block h-3 w-3 border-2 border-rescue-orange align-[-2px]" />◎ Target / route</span>
+        <span><span aria-hidden="true" className="mr-1 inline-block h-3 w-3 bg-rescue-orange align-[-2px]" />✦ Survivor candidate</span>
+        <span><span aria-hidden="true" className="mr-1 inline-block h-3 w-3 bg-rescue-yellow align-[-2px]" />? Unresolved</span>
+        <span>
+          <span aria-hidden="true" className="hazard-stripes mr-1 inline-block h-3 w-3 align-[-2px]" />
+          Blocked / hazard
+        </span>
+        <span className="text-gray-300">Click or tab to a sector to inspect it.</span>
+      </div>
+    </section>
   );
 };

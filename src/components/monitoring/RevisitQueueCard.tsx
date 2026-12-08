@@ -13,7 +13,7 @@ export const RevisitQueueCard: React.FC<RevisitQueueCardProps> = ({ onSelectZone
   const queue = revisitQueueManager.getQueue();
 
   return (
-    <div className="bg-command-surface rounded-xl border border-command-border p-3.5 shadow-xl flex flex-col space-y-2.5">
+    <div className="bg-command-surface rounded-sm border border-command-border p-3.5 shadow-none flex flex-col space-y-2.5">
       <div className="flex items-center justify-between border-b border-command-border pb-2">
         <div className="flex items-center space-x-2">
           <RotateCcw className="w-4 h-4 text-amber-400" />
@@ -21,13 +21,13 @@ export const RevisitQueueCard: React.FC<RevisitQueueCardProps> = ({ onSelectZone
             Unresolved Revisit Queue [{queue.length}]
           </h3>
         </div>
-        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800">
+        <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800">
           MEMORY STACK
         </span>
       </div>
 
       {queue.length === 0 ? (
-        <div className="p-3 text-center text-xs font-mono text-gray-500 bg-command-surfaceLight/50 rounded-lg border border-dashed border-command-border">
+        <div className="p-3 text-center text-xs font-mono text-gray-400 bg-command-surfaceLight/50 rounded-sm border border-dashed border-command-border">
           Revisit queue empty. All scanned sectors resolved.
         </div>
       ) : (
@@ -36,18 +36,18 @@ export const RevisitQueueCard: React.FC<RevisitQueueCardProps> = ({ onSelectZone
             <div
               key={item.zoneId}
               onClick={() => onSelectZone?.(item.zoneId)}
-              className="p-2 rounded-lg bg-amber-950/20 border border-amber-900/40 hover:border-amber-500/70 transition-all cursor-pointer flex items-center justify-between"
+              className="p-2 rounded-sm bg-amber-950/20 border border-amber-900/40 hover:border-amber-500/70 transition-all cursor-pointer flex items-center justify-between"
             >
               <div>
                 <div className="flex items-center space-x-2">
                   <span className="text-xs font-bold font-mono text-amber-400">
                     Zone {item.zoneId}
                   </span>
-                  <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-amber-900/50 text-amber-200">
+                  <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-amber-900/50 text-amber-200">
                     Pass #{item.revisitAttempts + 1} Pending
                   </span>
                 </div>
-                <div className="text-[10px] font-mono text-gray-400 truncate max-w-[220px]">
+                <div className="text-[11px] font-mono text-gray-400 max-w-[220px]">
                   {item.suspicionNotes}
                 </div>
               </div>
@@ -56,14 +56,14 @@ export const RevisitQueueCard: React.FC<RevisitQueueCardProps> = ({ onSelectZone
                 <span className="text-xs font-bold text-amber-400 block">
                   {item.initialEstimatedProb}%
                 </span>
-                <span className="text-[9px] text-gray-500">Inconclusive</span>
+                <span className="text-[11px] text-gray-400">Inconclusive</span>
               </div>
             </div>
           ))}
         </div>
       )}
 
-      <div className="text-[9.5px] font-mono text-gray-400 bg-command-bg/80 p-1.5 rounded border border-command-border/40">
+      <div className="text-[11px] font-mono text-gray-400 bg-command-bg/80 p-1.5 rounded border border-command-border/40">
         Adaptive search remembers suspicious sectors and automatically returns for multi-angle sensor re-evaluations.
       </div>
     </div>

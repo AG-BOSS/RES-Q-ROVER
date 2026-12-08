@@ -15,7 +15,7 @@ export const SensorFusionCard: React.FC<SensorFusionCardProps> = ({ fusionResult
 
   if (!fusionResult) {
     return (
-      <div className="bg-command-surface rounded-xl border border-command-border p-4 shadow-xl text-center text-gray-500 font-mono text-xs">
+      <div className="bg-command-surface rounded-sm border border-command-border p-4 shadow-none text-center text-gray-400 font-mono text-xs">
         No active sensor fusion telemetry available.
       </div>
     );
@@ -41,24 +41,24 @@ export const SensorFusionCard: React.FC<SensorFusionCardProps> = ({ fusionResult
   const progressBg = isHigh ? 'bg-red-500' : isVerify ? 'bg-amber-500' : 'bg-emerald-500';
 
   return (
-    <div className="bg-command-surface rounded-xl border border-command-border p-3.5 shadow-xl flex flex-col space-y-3">
+    <div className="bg-command-surface rounded-sm border border-command-border p-3.5 shadow-none flex flex-col space-y-3">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-command-border pb-2">
         <div className="flex items-center space-x-2">
-          <Cpu className="w-4 h-4 text-telemetry-cyan" />
+          <Cpu className="w-4 h-4 text-rescue-orange" />
           <h3 className="text-xs font-bold text-gray-200 uppercase tracking-wider font-mono">
             AI Multi-Sensor Fusion Engine
           </h3>
         </div>
-        <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold border ${statusBadgeColor}`}>
+        <span className={`text-[11px] font-mono px-2 py-0.5 rounded font-bold border ${statusBadgeColor}`}>
           {statusText}
         </span>
       </div>
 
       {/* Main Fused Probability Display */}
-      <div className="flex items-center justify-between bg-command-surfaceLight/90 p-3 rounded-lg border border-command-border">
+      <div className="flex items-center justify-between bg-command-surfaceLight/90 p-3 rounded-sm border border-command-border">
         <div>
-          <div className="text-[10.5px] font-mono text-gray-400 uppercase tracking-wider">
+          <div className="text-[11px] font-mono text-gray-400 uppercase tracking-wider">
             Simulated Survivor Probability
           </div>
           <div className="flex items-baseline space-x-2">
@@ -72,13 +72,13 @@ export const SensorFusionCard: React.FC<SensorFusionCardProps> = ({ fusionResult
         </div>
 
         <div className="w-32 flex flex-col space-y-1">
-          <div className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden border border-slate-700">
+          <div className="w-full bg-command-surfaceLight h-2.5 rounded-sm overflow-hidden border border-command-border">
             <div
-              className={`h-full rounded-full transition-all duration-500 ${progressBg}`}
+              className={`h-full rounded-sm transition-all duration-500 ${progressBg}`}
               style={{ width: `${prob}%` }}
             />
           </div>
-          <div className="flex justify-between text-[9px] font-mono text-gray-400">
+          <div className="flex justify-between text-[11px] font-mono text-gray-400">
             <span>0%</span>
             <span>40% Verify</span>
             <span>100%</span>
@@ -88,9 +88,9 @@ export const SensorFusionCard: React.FC<SensorFusionCardProps> = ({ fusionResult
 
       {/* Contributing Modalities Breakdown */}
       <div className="space-y-1.5">
-        <div className="flex justify-between items-center text-[10.5px] font-mono text-gray-400 font-semibold">
+        <div className="flex justify-between items-center text-[11px] font-mono text-gray-400 font-semibold">
           <span>EVIDENCE CONTRIBUTION BREAKDOWN</span>
-          <span className="text-[10px] text-gray-500">Weight × Score</span>
+          <span className="text-[11px] text-gray-400">Weight × Score</span>
         </div>
 
         {/* Thermal */}
@@ -99,9 +99,9 @@ export const SensorFusionCard: React.FC<SensorFusionCardProps> = ({ fusionResult
             <span className="text-rose-300">Thermal Infrared (FLIR)</span>
             <span className="text-gray-300 font-bold">+{fusionResult.contributions.thermal}%</span>
           </div>
-          <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+          <div className="w-full bg-command-surfaceLight h-1.5 rounded-sm overflow-hidden">
             <div
-              className="bg-rose-500 h-full rounded-full"
+              className="bg-rose-500 h-full rounded-sm"
               style={{ width: `${Math.min(100, (fusionResult.contributions.thermal / 35) * 100)}%` }}
             />
           </div>
@@ -110,12 +110,12 @@ export const SensorFusionCard: React.FC<SensorFusionCardProps> = ({ fusionResult
         {/* Audio */}
         <div className="space-y-0.5">
           <div className="flex justify-between text-[11px] font-mono">
-            <span className="text-purple-300">Acoustic Harmonics / Knocking</span>
+            <span className="text-amber-300">Acoustic Harmonics / Knocking</span>
             <span className="text-gray-300 font-bold">+{fusionResult.contributions.audio}%</span>
           </div>
-          <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+          <div className="w-full bg-command-surfaceLight h-1.5 rounded-sm overflow-hidden">
             <div
-              className="bg-purple-500 h-full rounded-full"
+              className="bg-amber-500 h-full rounded-sm"
               style={{ width: `${Math.min(100, (fusionResult.contributions.audio / 30) * 100)}%` }}
             />
           </div>
@@ -127,9 +127,9 @@ export const SensorFusionCard: React.FC<SensorFusionCardProps> = ({ fusionResult
             <span className="text-emerald-300">CO2 Gas Delta (Auxiliary)</span>
             <span className="text-gray-300 font-bold">+{fusionResult.contributions.co2}%</span>
           </div>
-          <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+          <div className="w-full bg-command-surfaceLight h-1.5 rounded-sm overflow-hidden">
             <div
-              className="bg-emerald-500 h-full rounded-full"
+              className="bg-emerald-500 h-full rounded-sm"
               style={{ width: `${Math.min(100, (fusionResult.contributions.co2 / 25) * 100)}%` }}
             />
           </div>
@@ -138,12 +138,12 @@ export const SensorFusionCard: React.FC<SensorFusionCardProps> = ({ fusionResult
         {/* Spatial LiDAR */}
         <div className="space-y-0.5">
           <div className="flex justify-between text-[11px] font-mono">
-            <span className="text-telemetry-cyan">Spatial / Micro-Doppler</span>
+            <span className="text-rescue-orange">Spatial / Micro-Doppler</span>
             <span className="text-gray-300 font-bold">+{fusionResult.contributions.spatial}%</span>
           </div>
-          <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+          <div className="w-full bg-command-surfaceLight h-1.5 rounded-sm overflow-hidden">
             <div
-              className="bg-telemetry-cyan h-full rounded-full"
+              className="bg-rescue-orange h-full rounded-sm"
               style={{ width: `${Math.min(100, (fusionResult.contributions.spatial / 25) * 100)}%` }}
             />
           </div>
@@ -152,12 +152,12 @@ export const SensorFusionCard: React.FC<SensorFusionCardProps> = ({ fusionResult
         {/* Optical Camera */}
         <div className="space-y-0.5">
           <div className="flex justify-between text-[11px] font-mono">
-            <span className="text-sky-300">Optical Camera (Visual)</span>
+            <span className="text-teal-300">Optical Camera (Visual)</span>
             <span className="text-gray-300 font-bold">+{fusionResult.contributions.optical}%</span>
           </div>
-          <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+          <div className="w-full bg-command-surfaceLight h-1.5 rounded-sm overflow-hidden">
             <div
-              className="bg-sky-400 h-full rounded-full"
+              className="bg-teal-400 h-full rounded-sm"
               style={{ width: `${Math.min(100, (fusionResult.contributions.optical / 25) * 100)}%` }}
             />
           </div>
@@ -167,7 +167,7 @@ export const SensorFusionCard: React.FC<SensorFusionCardProps> = ({ fusionResult
       {/* Synergy Bonus or Penalty */}
       {fusionResult.synergyBonus !== 0 && (
         <div
-          className={`flex items-center justify-between px-2.5 py-1 rounded text-[10.5px] font-mono ${
+          className={`flex items-center justify-between px-2.5 py-1 rounded text-[11px] font-mono ${
             fusionResult.synergyBonus > 0
               ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-800/40'
               : 'bg-amber-950/60 text-amber-300 border border-amber-800/40'
@@ -188,7 +188,7 @@ export const SensorFusionCard: React.FC<SensorFusionCardProps> = ({ fusionResult
       <div className="pt-1">
         <button
           onClick={() => setShowFormulaDetails(!showFormulaDetails)}
-          className="w-full flex items-center justify-between text-[10.5px] font-mono text-gray-400 hover:text-telemetry-cyan transition-colors"
+          className="w-full flex items-center justify-between text-[11px] font-mono text-gray-400 hover:text-rescue-orange transition-colors"
         >
           <span className="flex items-center space-x-1">
             <Info className="w-3 h-3" />
@@ -198,14 +198,14 @@ export const SensorFusionCard: React.FC<SensorFusionCardProps> = ({ fusionResult
         </button>
 
         {showFormulaDetails && (
-          <div className="mt-2 p-2.5 rounded bg-command-bg/90 border border-command-border text-[10px] font-mono text-gray-300 space-y-1.5">
-            <div className="text-telemetry-cyan font-bold">
+          <div className="mt-2 p-2.5 rounded bg-command-bg/90 border border-command-border text-[11px] font-mono text-gray-300 space-y-1.5">
+            <div className="text-rescue-orange font-bold">
               P_fused = min(100, Σ(w_i × S_i) + SynergyBonus)
             </div>
             <div className="text-gray-400">
               Weights for {mode} Mode:
             </div>
-            <div className="grid grid-cols-2 gap-1 text-[9.5px]">
+            <div className="grid grid-cols-2 gap-1 text-[11px]">
               <div>• Thermal: {(fusionResult.weightsUsed.thermal * 100).toFixed(0)}%</div>
               <div>• Audio: {(fusionResult.weightsUsed.audio * 100).toFixed(0)}%</div>
               <div>• CO2 (Delta): {(fusionResult.weightsUsed.co2 * 100).toFixed(0)}%</div>
@@ -217,7 +217,7 @@ export const SensorFusionCard: React.FC<SensorFusionCardProps> = ({ fusionResult
       </div>
 
       {/* Mandatory Prototype Disclaimer */}
-      <div className="text-[9px] font-mono text-gray-500 italic text-center pt-1 border-t border-command-border/50">
+      <div className="text-[11px] font-mono text-gray-400 italic text-center pt-1 border-t border-command-border/50">
         Estimated Survivor Probability (Software Proof-of-Concept Model). Not clinically validated.
       </div>
     </div>
